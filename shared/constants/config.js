@@ -1,0 +1,43 @@
+module.exports = {
+  RETRY_CONFIG: {
+    MAX_RETRIES: 5,
+    BASE_DELAY_MS: 1000,
+    MAX_DELAY_MS: 30000,
+    JITTER_FACTOR: 0.1,
+    BACKOFF_MULTIPLIER: 2,
+  },
+
+  QUEUE_CONFIG: {
+    MESSAGE_TTL: 300000,
+    RETRY_TTL: 60000,
+    PREFETCH: 10,
+    DURABLE: true,
+    MAX_LENGTH: 100000,
+  },
+
+  TIMEOUT_CONFIG: {
+    SERVICE_CALL: 5000,
+    DB_QUERY: 10000,
+    SAGA_STEP: 15000,
+  },
+
+  IDEMPOTENCY: {
+    TTL: 86400,
+    KEY_PREFIX: "idempotency:",
+  },
+
+  API_GATEWAY: {
+    RATE_LIMIT: 1000,
+    TIMEOUT: 30000,
+  },
+
+  DATABASE: {
+    CONNECTION_POOL_SIZE: 20,
+    IDLE_TIMEOUT: 30000,
+    STATEMENT_TIMEOUT: 15000,
+  },
+
+  METRICS: {
+    HISTOGRAM_BUCKETS: [0.1, 0.5, 1, 2, 5, 10, 50, 100, 500],
+  },
+};

@@ -1,0 +1,29 @@
+{
+  "name": "healthcare-microservices",
+  "version": "1.0.0",
+  "description": "Fault-tolerant event-driven healthcare microservices comparison",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "rest-system/packages/*",
+    "rabbitmq-system/packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "npm install",
+    "rest:up": "cd rest-system && docker-compose up -d",
+    "rest:down": "cd rest-system && docker-compose down -v",
+    "rest:logs": "cd rest-system && docker-compose logs -f",
+    "rest:build": "cd rest-system && docker-compose build",
+    "rabbitmq:up": "cd rabbitmq-system && docker-compose up -d",
+    "rabbitmq:down": "cd rabbitmq-system && docker-compose down -v",
+    "rabbitmq:logs": "cd rabbitmq-system && docker-compose logs -f",
+    "rabbitmq:build": "cd rabbitmq-system && docker-compose build",
+    "test:rest:load": "cd load-tests && k6 run k6/rest-baseline.js",
+    "test:rabbitmq:load": "cd load-tests && k6 run k6/rabbitmq-load.js",
+    "test:failure": "cd load-tests && k6 run k6/failure-scenarios.js",
+    "test:poison": "cd load-tests && k6 run k6/poison-message.js"
+  }
+}

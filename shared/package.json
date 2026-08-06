@@ -1,0 +1,27 @@
+{
+  "name": "@healthcare/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "exports": {
+    "./enums": "./constants/enums.js",
+    "./errors": "./constants/errors.js",
+    "./config": "./constants/config.js",
+    "./logger": "./utils/logger.js",
+    "./db-pool": "./utils/db-pool.js",
+    "./validation": "./utils/validation.js",
+    "./idempotency": "./utils/idempotency.js",
+    "./retry-utils": "./utils/retry-utils.js",
+    "./http-client": "./utils/http-client.js",
+    "./message-utils": "./utils/message-utils.js"
+  },
+  "dependencies": {
+    "pg": "^8.11.0",
+    "redis": "^4.6.0",
+    "pino": "^8.17.0",
+    "pino-pretty": "^10.3.0",
+    "amqplib": "^0.10.3",
+    "axios": "^1.6.0",
+    "uuid": "^9.0.0"
+  }
+}
