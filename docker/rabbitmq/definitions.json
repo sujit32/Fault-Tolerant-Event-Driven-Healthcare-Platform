@@ -1,0 +1,221 @@
+{
+  "vhosts": [{ "name": "/" }],
+  "exchanges": [
+    {
+      "name": "healthcare.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "healthcare.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "healthcare.retry",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "queues": [
+    {
+      "name": "patient.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "appointment.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "lab.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "pharmacy.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "billing.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "notification.events",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 300000,
+        "x-dead-letter-exchange": "healthcare.dlx",
+        "x-dead-letter-routing-key": "healthcare.dlq",
+        "x-max-length": 100000
+      }
+    },
+    {
+      "name": "healthcare.dlq",
+      "vhost": "/",
+      "durable": true,
+      "arguments": { "x-message-ttl": 604800000 }
+    },
+    {
+      "name": "patient.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "patient.events",
+        "x-message-ttl": 60000
+      }
+    },
+    {
+      "name": "appointment.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "appointment.events",
+        "x-message-ttl": 60000
+      }
+    },
+    {
+      "name": "lab.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "lab.events",
+        "x-message-ttl": 60000
+      }
+    },
+    {
+      "name": "pharmacy.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "pharmacy.events",
+        "x-message-ttl": 60000
+      }
+    },
+    {
+      "name": "billing.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "billing.events",
+        "x-message-ttl": 60000
+      }
+    },
+    {
+      "name": "notification.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.events",
+        "x-dead-letter-routing-key": "notification.events",
+        "x-message-ttl": 60000
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "healthcare.events",
+      "destination": "patient.events",
+      "destination_type": "queue",
+      "routing_key": "patient.*"
+    },
+    {
+      "source": "healthcare.events",
+      "destination": "appointment.events",
+      "destination_type": "queue",
+      "routing_key": "appointment.*"
+    },
+    {
+      "source": "healthcare.events",
+      "destination": "lab.events",
+      "destination_type": "queue",
+      "routing_key": "lab.*"
+    },
+    {
+      "source": "healthcare.events",
+      "destination": "pharmacy.events",
+      "destination_type": "queue",
+      "routing_key": "pharmacy.*"
+    },
+    {
+      "source": "healthcare.events",
+      "destination": "billing.events",
+      "destination_type": "queue",
+      "routing_key": "billing.*"
+    },
+    {
+      "source": "healthcare.events",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "notification.*"
+    },
+    {
+      "source": "healthcare.dlx",
+      "destination": "healthcare.dlq",
+      "destination_type": "queue",
+      "routing_key": "healthcare.dlq"
+    }
+  ],
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "nCKb+B+a7l8Z6zXWdJiYvlEjH3Q=",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ]
+}
