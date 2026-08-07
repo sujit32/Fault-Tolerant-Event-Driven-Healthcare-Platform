@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "patient-service-rest"
+    static_configs:
+      - targets: ["patient-service:3001"]
+    metrics_path: "/metrics"
+
+  - job_name: "appointment-service-rest"
+    static_configs:
+      - targets: ["appointment-service:3002"]
+    metrics_path: "/metrics"
+
+  - job_name: "lab-service-rest"
+    static_configs:
+      - targets: ["lab-service:3003"]
+    metrics_path: "/metrics"
+
+  - job_name: "pharmacy-service-rest"
+    static_configs:
+      - targets: ["pharmacy-service:3004"]
+    metrics_path: "/metrics"
+
+  - job_name: "billing-service-rest"
+    static_configs:
+      - targets: ["billing-service:3005"]
+    metrics_path: "/metrics"
+
+  - job_name: "notification-service-rest"
+    static_configs:
+      - targets: ["notification-service:3006"]
+    metrics_path: "/metrics"
