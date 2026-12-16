@@ -1,15 +1,11 @@
 -- Healthcare Database Initialization
-CREATE DATABASE healthcare;
-\c healthcare;
-
 -- Extensions
-CREATE EXTENSION IF NOT EXISTS uuid-ossp;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- ==================== CORE ENTITIES ====================
 
 CREATE TABLE patients (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   first_name VARCHAR(255) NOT NULL,
   last_name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
@@ -33,7 +29,7 @@ CREATE TABLE patients (
 );
 
 CREATE TABLE appointments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   provider_name VARCHAR(255) NOT NULL,
   appointment_type VARCHAR(100) NOT NULL,
@@ -48,7 +44,7 @@ CREATE TABLE appointments (
 );
 
 CREATE TABLE lab_orders (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   appointment_id UUID REFERENCES appointments(id) ON DELETE SET NULL,
   test_name VARCHAR(255) NOT NULL,
@@ -65,7 +61,7 @@ CREATE TABLE lab_orders (
 );
 
 CREATE TABLE prescriptions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   appointment_id UUID REFERENCES appointments(id) ON DELETE SET NULL,
   medication_name VARCHAR(255) NOT NULL,
@@ -85,7 +81,7 @@ CREATE TABLE prescriptions (
 );
 
 CREATE TABLE billing (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   service_date DATE NOT NULL,
   service_description TEXT,
@@ -102,7 +98,7 @@ CREATE TABLE billing (
 );
 
 CREATE TABLE notifications (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
   type VARCHAR(100) NOT NULL,
   subject VARCHAR(255),
@@ -119,7 +115,7 @@ CREATE TABLE notifications (
 -- ==================== MESSAGE & EVENT TRACKING (RabbitMQ System) ====================
 
 CREATE TABLE dlq_messages (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   message_id VARCHAR(255) UNIQUE,
   exchange_name VARCHAR(255),
   queue_name VARCHAR(255),
@@ -135,7 +131,7 @@ CREATE TABLE dlq_messages (
 );
 
 CREATE TABLE event_log (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id VARCHAR(255) UNIQUE,
   event_type VARCHAR(255),
   aggregate_id UUID,
@@ -148,7 +144,7 @@ CREATE TABLE event_log (
 );
 
 CREATE TABLE saga_state (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   saga_id VARCHAR(255) UNIQUE NOT NULL,
   saga_type VARCHAR(100),
   correlation_id VARCHAR(255),
@@ -165,7 +161,7 @@ CREATE TABLE saga_state (
 );
 
 CREATE TABLE idempotency_keys (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   idempotency_key VARCHAR(255) UNIQUE NOT NULL,
   request_hash VARCHAR(64),
   response JSONB,

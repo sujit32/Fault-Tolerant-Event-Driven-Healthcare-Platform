@@ -5,8 +5,8 @@
   "private": true,
   "workspaces": [
     "shared",
-    "rest-system/packages/*",
-    "rabbitmq-system/packages/*"
+    "rest-system/src/*",
+    "rabbitmq-system/src/*"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -17,6 +17,7 @@
     "rest:down": "cd rest-system && docker-compose down -v",
     "rest:logs": "cd rest-system && docker-compose logs -f",
     "rest:build": "cd rest-system && docker-compose build",
+    "rest:ps": "cd rest-system && docker-compose ps",
     "rabbitmq:up": "cd rabbitmq-system && docker-compose up -d",
     "rabbitmq:down": "cd rabbitmq-system && docker-compose down -v",
     "rabbitmq:logs": "cd rabbitmq-system && docker-compose logs -f",

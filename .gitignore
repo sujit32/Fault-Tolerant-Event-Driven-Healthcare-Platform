@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 
 # Environment
@@ -35,4 +34,3 @@ docker/postgres/data/
 
 # Test results
 load-tests/results/
-EOFGIT
