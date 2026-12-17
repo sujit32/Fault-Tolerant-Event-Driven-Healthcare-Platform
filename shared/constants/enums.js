@@ -14,6 +14,24 @@ const HealthStatus = Object.freeze({
   DOWN: "DOWN",
 });
 
+const DatabaseName = Object.freeze({
+  PATIENT: "patient_db",
+  APPOINTMENT: "appointment_db",
+  LAB: "lab_db",
+  PHARMACY: "pharmacy_db",
+  BILLING: "billing_db",
+  NOTIFICATION: "notification_db",
+  SAGA: "saga_db",
+  DLQ: "dlq_db",
+});
+
+const Gender = Object.freeze({
+  MALE: "M",
+  FEMALE: "F",
+  OTHER: "O",
+  UNKNOWN: "U",
+});
+
 const ServiceStatus = Object.freeze({
   ACTIVE: "ACTIVE",
   INACTIVE: "INACTIVE",
@@ -66,6 +84,16 @@ const NotificationType = Object.freeze({
   SYSTEM_ALERT: "SYSTEM_ALERT",
 });
 
+const NotificationStatus = Object.freeze({
+  SENT: "SENT",
+  FAILED: "FAILED",
+});
+
+const PaymentMethod = Object.freeze({
+  INSURANCE: "INSURANCE",
+  SELF_PAY: "SELF_PAY",
+});
+
 const EventType = Object.freeze({
   PATIENT_CREATED: "patient.created",
   PATIENT_UPDATED: "patient.updated",
@@ -87,6 +115,13 @@ const SagaStatus = Object.freeze({
   COMPENSATING: "COMPENSATING",
   COMPLETED: "COMPLETED",
   FAILED: "FAILED",
+});
+
+const DlqStatus = Object.freeze({
+  PENDING: "PENDING",
+  REPLAYED: "REPLAYED",
+  ARCHIVED: "ARCHIVED",
+  DISCARDED: "DISCARDED",
 });
 
 const HttpMethod = Object.freeze({
@@ -156,6 +191,11 @@ const MetricName = Object.freeze({
 });
 
 module.exports = {
+  DatabaseName,
+  Gender,
+  NotificationStatus,
+  PaymentMethod,
+  DlqStatus,
   ServiceName,
   HealthStatus,
   ServiceStatus,

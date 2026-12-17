@@ -32,5 +32,8 @@ Thumbs.db
 # Docker
 docker/postgres/data/
 
+# Synthea raw output
+seed-data/.synthea-output/
+
 # Test results
 load-tests/results/

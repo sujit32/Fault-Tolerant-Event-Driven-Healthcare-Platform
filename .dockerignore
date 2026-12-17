@@ -4,4 +4,6 @@
 **/.env
 load-tests
 chaos
+seed-data
+scripts
 **/*.md
