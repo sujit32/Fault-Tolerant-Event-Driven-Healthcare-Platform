@@ -1,36 +1,22 @@
-const billingService = require("../services/billing.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const patientClient = require("@healthcare/shared/patient-client");
+const {
+  createBillingService,
+} = require("@healthcare/shared/domain/billing/billing.service");
 
-exports.getBillingByPatientId = async (req, res, next) => {
-  try {
-    const billing = await billingService.getBillingByPatientId(
-      req.params.patientId,
-    );
+const service = createBillingService({
+  ensurePatient: patientClient.getPatient,
+});
 
-    res.json(billing);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.getByPatientId = asyncHandler(async (req, res) => {
+  res.json(await service.getByPatientId(req.params.patientId));
+});
 
-exports.createBillingRecord = async (req, res, next) => {
-  try {
-    const billing = await billingService.createBillingRecord(req.body);
+exports.create = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.create(req.body));
+});
 
-    res.status(201).json(billing);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.updateBillingStatus = async (req, res, next) => {
-  try {
-    const billing = await billingService.updateBillingStatus(
-      req.params.id,
-      req.body,
-    );
-
-    res.json(billing);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.updateStatus = asyncHandler(async (req, res) => {
+  res.json(await service.updateStatus(req.params.id, req.body));
+});

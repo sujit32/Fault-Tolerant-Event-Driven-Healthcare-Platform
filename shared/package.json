@@ -20,7 +20,10 @@
     "./correlation-id": "./middleware/correlation-id.js",
     "./error-handler": "./middleware/error-handler.js",
     "./metrics": "./middleware/metrics.js",
-    "./failure-injector": "./middleware/failure-injector.js"
+    "./failure-injector": "./middleware/failure-injector.js",
+    "./async-handler": "./middleware/async-handler.js",
+    "./patient-client": "./clients/patient-client.js",
+    "./domain/*": "./domain/*.js"
   },
   "scripts": {
     "test": "jest"

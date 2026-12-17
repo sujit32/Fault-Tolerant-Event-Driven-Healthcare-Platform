@@ -1,36 +1,20 @@
-const labService = require("../services/lab.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const patientClient = require("@healthcare/shared/patient-client");
+const {
+  createLabService,
+} = require("@healthcare/shared/domain/lab/lab.service");
 
-exports.getLabOrdersByPatientId = async (req, res, next) => {
-  try {
-    const result = await labService.getLabOrdersByPatientId(
-      req.params.patientId,
-    );
+const service = createLabService({ ensurePatient: patientClient.getPatient });
 
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.getByPatientId = asyncHandler(async (req, res) => {
+  res.json(await service.getByPatientId(req.params.patientId));
+});
 
-exports.createLabOrder = async (req, res, next) => {
-  try {
-    const result = await labService.createLabOrder(req.body);
+exports.create = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.create(req.body));
+});
 
-    res.status(201).json(result);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.updateLabOrderStatus = async (req, res, next) => {
-  try {
-    const result = await labService.updateLabOrderStatus(
-      req.params.id,
-      req.body,
-    );
-
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.updateStatus = asyncHandler(async (req, res) => {
+  res.json(await service.updateStatus(req.params.id, req.body));
+});

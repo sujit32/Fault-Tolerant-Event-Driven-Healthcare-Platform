@@ -124,6 +124,13 @@ const DlqStatus = Object.freeze({
   DISCARDED: "DISCARDED",
 });
 
+const WorkflowStep = Object.freeze({
+  APPOINTMENT: "APPOINTMENT",
+  PRESCRIPTION: "PRESCRIPTION",
+  BILLING: "BILLING",
+  NOTIFICATION: "NOTIFICATION",
+});
+
 const HttpMethod = Object.freeze({
   GET: "GET",
   POST: "POST",
@@ -164,6 +171,7 @@ const ErrorCode = Object.freeze({
   UPSTREAM_ERROR: "UPSTREAM_ERROR",
   MESSAGE_PROCESSING_ERROR: "MESSAGE_PROCESSING_ERROR",
   SAGA_EXECUTION_ERROR: "SAGA_EXECUTION_ERROR",
+  WORKFLOW_FAILED: "WORKFLOW_FAILED",
   INJECTED_FAILURE: "INJECTED_FAILURE",
   INTERNAL_ERROR: "INTERNAL_ERROR",
 });
@@ -206,6 +214,7 @@ module.exports = {
   NotificationType,
   EventType,
   SagaStatus,
+  WorkflowStep,
   HttpMethod,
   HttpStatus,
   HttpHeader,

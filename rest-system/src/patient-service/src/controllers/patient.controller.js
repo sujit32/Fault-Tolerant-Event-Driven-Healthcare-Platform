@@ -1,50 +1,27 @@
-const patientService = require("../services/patient.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const {
+  createPatientService,
+} = require("@healthcare/shared/domain/patient/patient.service");
 
-exports.getPatientById = async (req, res, next) => {
-  try {
-    const patient = await patientService.getPatientById(req.params.id);
-    res.json(patient);
-  } catch (err) {
-    next(err);
-  }
-};
+const service = createPatientService();
 
-exports.createPatient = async (req, res, next) => {
-  try {
-    const patient = await patientService.createPatient(req.body);
-    res.status(201).json(patient);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.getAll = asyncHandler(async (req, res) => {
+  res.json(await service.getAll(req.query));
+});
 
-exports.updatePatient = async (req, res, next) => {
-  try {
-    const patient = await patientService.updatePatient(req.params.id, req.body);
+exports.getById = asyncHandler(async (req, res) => {
+  res.json(await service.getById(req.params.id));
+});
 
-    res.json(patient);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.create = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.create(req.body));
+});
 
-exports.deletePatient = async (req, res, next) => {
-  try {
-    await patientService.deletePatient(req.params.id);
-    res.json({
-      message: "Patient deleted",
-    });
-  } catch (err) {
-    next(err);
-  }
-};
+exports.update = asyncHandler(async (req, res) => {
+  res.json(await service.update(req.params.id, req.body));
+});
 
-exports.getAllPatients = async (req, res, next) => {
-  try {
-    const patients = await patientService.getAllPatients(req.query);
-
-    res.json(patients);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.remove = asyncHandler(async (req, res) => {
+  res.json(await service.remove(req.params.id));
+});

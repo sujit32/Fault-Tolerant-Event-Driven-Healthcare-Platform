@@ -57,6 +57,9 @@ const errorHandler = (err, req, res, next) => {
   if (error.field) {
     body.field = error.field;
   }
+  if (error.details) {
+    body.details = error.details;
+  }
   return res.status(error.statusCode).json({ error: body });
 };
 

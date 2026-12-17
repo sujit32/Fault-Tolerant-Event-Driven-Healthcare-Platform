@@ -1,15 +1,10 @@
 const router = require("express").Router();
+const controller = require("../controllers/patient.controller");
 
-const patientController = require("../controllers/patient.controller");
-
-router.get("/", patientController.getAllPatients);
-
-router.post("/", patientController.createPatient);
-
-router.get("/:id", patientController.getPatientById);
-
-router.put("/:id", patientController.updatePatient);
-
-router.delete("/:id", patientController.deletePatient);
+router.get("/", controller.getAll);
+router.post("/", controller.create);
+router.get("/:id", controller.getById);
+router.put("/:id", controller.update);
+router.delete("/:id", controller.remove);
 
 module.exports = router;

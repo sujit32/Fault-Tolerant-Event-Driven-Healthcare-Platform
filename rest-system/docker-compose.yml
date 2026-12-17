@@ -5,6 +5,9 @@ x-service-env: &service-env
   POSTGRES_PORT: "5432"
   POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in rest-system/.env}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in rest-system/.env}
+  FAILURE_RATE: ${FAILURE_RATE:-0}
+  HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-5000}
+  HTTP_MAX_RETRIES: ${HTTP_MAX_RETRIES:-5}
 
 x-service-healthcheck: &service-healthcheck
   test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT}/health"]
@@ -39,19 +42,6 @@ services:
     networks:
       - healthcare-rest
 
-  redis:
-    image: redis:7-alpine
-    container_name: healthcare-redis-rest
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks:
-      - healthcare-rest
-
   patient-service:
     build:
       context: ..
@@ -63,12 +53,8 @@ services:
       <<: *service-env
       PORT: "3001"
       POSTGRES_DB: "patient_db"
-      REDIS_HOST: "redis"
-      REDIS_PORT: "6379"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     ports:
       - "3001:3001"
@@ -88,8 +74,17 @@ services:
       PORT: "3002"
       POSTGRES_DB: "appointment_db"
       PATIENT_SERVICE_URL: "http://patient-service:3001"
+      PHARMACY_SERVICE_URL: "http://pharmacy-service:3004"
+      BILLING_SERVICE_URL: "http://billing-service:3005"
+      NOTIFICATION_SERVICE_URL: "http://notification-service:3006"
     depends_on:
       patient-service:
+        condition: service_healthy
+      pharmacy-service:
+        condition: service_healthy
+      billing-service:
+        condition: service_healthy
+      notification-service:
         condition: service_healthy
     ports:
       - "3002:3002"
@@ -171,8 +166,9 @@ services:
       <<: *service-env
       PORT: "3006"
       POSTGRES_DB: "notification_db"
+      PATIENT_SERVICE_URL: "http://patient-service:3001"
     depends_on:
-      postgres:
+      patient-service:
         condition: service_healthy
     ports:
       - "3006:3006"

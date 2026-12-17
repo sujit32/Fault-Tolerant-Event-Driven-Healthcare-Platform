@@ -1,11 +1,8 @@
 const router = require("express").Router();
-
 const controller = require("../controllers/lab.controller");
 
-router.get("/patient/:patientId", controller.getLabOrdersByPatientId);
-
-router.post("/", controller.createLabOrder);
-
-router.put("/:id", controller.updateLabOrderStatus);
+router.get("/patient/:patientId", controller.getByPatientId);
+router.post("/", controller.create);
+router.put("/:id", controller.updateStatus);
 
 module.exports = router;

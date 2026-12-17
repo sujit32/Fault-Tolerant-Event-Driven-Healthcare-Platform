@@ -1,11 +1,17 @@
 const { ErrorCode, HttpStatus } = require("./enums");
 
 class HealthcareError extends Error {
-  constructor(message, code, statusCode = HttpStatus.INTERNAL_SERVER_ERROR) {
+  constructor(
+    message,
+    code,
+    statusCode = HttpStatus.INTERNAL_SERVER_ERROR,
+    details = null,
+  ) {
     super(message);
     this.name = this.constructor.name;
     this.code = code;
     this.statusCode = statusCode;
+    this.details = details;
     Error.captureStackTrace(this, this.constructor);
   }
 }
@@ -83,6 +89,21 @@ class SagaExecutionError extends HealthcareError {
   }
 }
 
+class WorkflowError extends HealthcareError {
+  constructor(message, step, completedSteps, cause) {
+    super(
+      message,
+      ErrorCode.WORKFLOW_FAILED,
+      cause?.statusCode ?? HttpStatus.INTERNAL_SERVER_ERROR,
+      {
+        failedStep: step,
+        completedSteps: [...completedSteps],
+        cause: cause?.message,
+      },
+    );
+  }
+}
+
 module.exports = {
   HealthcareError,
   ValidationError,
@@ -93,4 +114,5 @@ module.exports = {
   InjectedFailureError,
   MessageProcessingError,
   SagaExecutionError,
+  WorkflowError,
 };

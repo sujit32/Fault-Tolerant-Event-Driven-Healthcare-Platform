@@ -1,24 +1,12 @@
-const express = require("express");
-
+const { createApp } = require("@healthcare/shared/create-app");
+const { query } = require("@healthcare/shared/pg-pool");
+const { ServiceName } = require("@healthcare/shared/enums");
 const patientRoutes = require("./routes/patient.routes");
-const errorHandler = require("./middleware/error.handler");
 
-const app = express();
-
-app.use(express.json());
-
-// Health Check
-app.get("/health", (req, res) => {
-  res.json({
-    status: "UP",
-    service: "patient-service",
-  });
+module.exports = createApp({
+  name: ServiceName.PATIENT,
+  healthChecks: [() => query("SELECT 1")],
+  registerRoutes: (app) => {
+    app.use("/patients", patientRoutes);
+  },
 });
-
-// Patient Routes
-app.use("/patients", patientRoutes);
-
-// Error Middleware (must be the last middleware)
-app.use(errorHandler);
-
-module.exports = app;

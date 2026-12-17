@@ -1,35 +1,22 @@
-const pharmacyService = require("../services/pharmacy.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const patientClient = require("@healthcare/shared/patient-client");
+const {
+  createPharmacyService,
+} = require("@healthcare/shared/domain/pharmacy/pharmacy.service");
 
-exports.getPrescriptionsByPatientId = async (req, res, next) => {
-  try {
-    const prescriptions = await pharmacyService.getPrescriptionsByPatientId(
-      req.params.patientId,
-    );
+const service = createPharmacyService({
+  ensurePatient: patientClient.getPatient,
+});
 
-    res.json(prescriptions);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.getByPatientId = asyncHandler(async (req, res) => {
+  res.json(await service.getByPatientId(req.params.patientId));
+});
 
-exports.createPrescription = async (req, res, next) => {
-  try {
-    const prescription = await pharmacyService.createPrescription(req.body);
+exports.create = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.create(req.body));
+});
 
-    res.status(201).json(prescription);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.dispensePrescription = async (req, res, next) => {
-  try {
-    const prescription = await pharmacyService.dispensePrescription(
-      req.params.id,
-    );
-
-    res.json(prescription);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.dispense = asyncHandler(async (req, res) => {
+  res.json(await service.dispense(req.params.id));
+});

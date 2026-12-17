@@ -42,6 +42,11 @@ module.exports = {
     STATEMENT_TIMEOUT: 15000,
     CONNECTION_TIMEOUT: 5000,
   },
+  PAGINATION: {
+    DEFAULT_PAGE: 1,
+    DEFAULT_LIMIT: 10,
+    MAX_LIMIT: 100,
+  },
   METRICS: {
     HTTP_BUCKETS_SECONDS: [
       0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,

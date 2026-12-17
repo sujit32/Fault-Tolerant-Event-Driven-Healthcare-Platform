@@ -47,7 +47,51 @@ const validateEnum = (value, enumObject, fieldName) => {
   }
 };
 
+const validateDateString = (value, fieldName) => {
+  if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
+    throw new ValidationError(`${fieldName} must be a valid date`, fieldName);
+  }
+};
+
+const validatePositiveInteger = (value, fieldName) => {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new ValidationError(
+      `${fieldName} must be a positive integer`,
+      fieldName,
+    );
+  }
+};
+
+const validateNonNegativeInteger = (value, fieldName) => {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new ValidationError(
+      `${fieldName} must be zero or a positive integer`,
+      fieldName,
+    );
+  }
+};
+
+const validatePositiveNumber = (value, fieldName) => {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new ValidationError(
+      `${fieldName} must be a positive number`,
+      fieldName,
+    );
+  }
+};
+
+const validateOptional = (value, validator, ...args) => {
+  if (value !== undefined && value !== null) {
+    validator(value, ...args);
+  }
+};
+
 module.exports = {
+  validateDateString,
+  validatePositiveInteger,
+  validateNonNegativeInteger,
+  validatePositiveNumber,
+  validateOptional,
   validateEmail,
   validatePhoneNumber,
   validateUUID,

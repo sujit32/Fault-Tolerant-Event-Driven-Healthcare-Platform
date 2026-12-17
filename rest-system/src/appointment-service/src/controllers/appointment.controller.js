@@ -1,48 +1,26 @@
-const appointmentService = require("../services/appointment.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const patientClient = require("@healthcare/shared/patient-client");
+const {
+  createAppointmentService,
+} = require("@healthcare/shared/domain/appointment/appointment.service");
 
-exports.getAppointmentsByPatientId = async (req, res, next) => {
-  try {
-    const result = await appointmentService.getAppointmentsByPatientId(
-      req.params.patientId,
-    );
+const service = createAppointmentService({
+  ensurePatient: patientClient.getPatient,
+});
 
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.getByPatientId = asyncHandler(async (req, res) => {
+  res.json(await service.getByPatientId(req.params.patientId));
+});
 
-exports.createAppointment = async (req, res, next) => {
-  try {
-    const appointment = await appointmentService.createAppointment(req.body);
+exports.create = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.create(req.body));
+});
 
-    res.status(201).json(appointment);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.updateStatus = asyncHandler(async (req, res) => {
+  res.json(await service.updateStatus(req.params.id, req.body.status));
+});
 
-exports.updateAppointmentStatus = async (req, res, next) => {
-  try {
-    const appointment = await appointmentService.updateAppointmentStatus(
-      req.params.id,
-      req.body.status,
-    );
-
-    res.json(appointment);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.cancelAppointment = async (req, res, next) => {
-  try {
-    const appointment = await appointmentService.cancelAppointment(
-      req.params.id,
-    );
-
-    res.json(appointment);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.cancel = asyncHandler(async (req, res) => {
+  res.json(await service.cancel(req.params.id));
+});

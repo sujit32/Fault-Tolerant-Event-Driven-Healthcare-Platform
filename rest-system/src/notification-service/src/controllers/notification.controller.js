@@ -1,36 +1,22 @@
-const notificationService = require("../services/notification.service");
+const { asyncHandler } = require("@healthcare/shared/async-handler");
+const { HttpStatus } = require("@healthcare/shared/enums");
+const patientClient = require("@healthcare/shared/patient-client");
+const {
+  createNotificationService,
+} = require("@healthcare/shared/domain/notification/notification.service");
 
-exports.sendNotification = async (req, res, next) => {
-  try {
-    const notification = await notificationService.sendNotification(req.body);
+const service = createNotificationService({
+  ensurePatient: patientClient.getPatient,
+});
 
-    res.status(201).json(notification);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.send = asyncHandler(async (req, res) => {
+  res.status(HttpStatus.CREATED).json(await service.send(req.body));
+});
 
-exports.getNotificationsByPatientId = async (req, res, next) => {
-  try {
-    const notifications = await notificationService.getNotificationsByPatientId(
-      req.params.patientId,
-      req.query,
-    );
+exports.getByPatientId = asyncHandler(async (req, res) => {
+  res.json(await service.getByPatientId(req.params.patientId, req.query));
+});
 
-    res.json(notifications);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.markNotificationAsRead = async (req, res, next) => {
-  try {
-    const notification = await notificationService.markNotificationAsRead(
-      req.params.id,
-    );
-
-    res.json(notification);
-  } catch (err) {
-    next(err);
-  }
-};
+exports.markAsRead = asyncHandler(async (req, res) => {
+  res.json(await service.markAsRead(req.params.id));
+});

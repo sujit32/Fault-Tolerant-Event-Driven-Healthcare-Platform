@@ -20,6 +20,7 @@
     "db:check": "node scripts/db/generate-schema.js --check",
     "seed:generate": "node seed-data/generate.js",
     "seed:convert": "node seed-data/convert-synthea.js",
+    "smoke:rest": "node scripts/smoke-rest.js",
     "rest:up": "cd rest-system && docker-compose up -d",
     "rest:down": "cd rest-system && docker-compose down -v",
     "rest:logs": "cd rest-system && docker-compose logs -f",

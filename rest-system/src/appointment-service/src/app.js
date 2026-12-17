@@ -1,22 +1,14 @@
-const express = require("express");
-
+const { createApp } = require("@healthcare/shared/create-app");
+const { query } = require("@healthcare/shared/pg-pool");
+const { ServiceName } = require("@healthcare/shared/enums");
 const appointmentRoutes = require("./routes/appointment.routes");
-const errorHandler = require("./middleware/error.handler");
+const workflowRoutes = require("./routes/workflow.routes");
 
-const app = express();
-
-app.use(express.json());
-
-app.get("/health", (req, res) => {
-  res.json({
-    status: "UP",
-    service: "appointment-service",
-  });
+module.exports = createApp({
+  name: ServiceName.APPOINTMENT,
+  healthChecks: [() => query("SELECT 1")],
+  registerRoutes: (app) => {
+    app.use("/appointments", appointmentRoutes);
+    app.use("/workflows", workflowRoutes);
+  },
 });
-
-app.use("/appointments", appointmentRoutes);
-
-// Always register this last
-app.use(errorHandler);
-
-module.exports = app;
