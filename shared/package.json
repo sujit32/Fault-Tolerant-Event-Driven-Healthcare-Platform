@@ -7,20 +7,40 @@
     "./errors": "./constants/errors.js",
     "./config": "./constants/config.js",
     "./logger": "./utils/logger.js",
-    "./db-pool": "./utils/db-pool.js",
     "./validation": "./utils/validation.js",
     "./idempotency": "./utils/idempotency.js",
     "./retry-utils": "./utils/retry-utils.js",
-    "./http-client": "./utils/http-client.js",
-    "./message-utils": "./utils/message-utils.js"
+    "./message-utils": "./utils/message-utils.js",
+    "./request-context": "./utils/request-context.js",
+    "./pg-pool": "./clients/pg-pool.js",
+    "./redis-client": "./clients/redis-client.js",
+    "./http-client": "./clients/http-client.js",
+    "./create-app": "./bootstrap/create-app.js",
+    "./start-service": "./bootstrap/start-service.js",
+    "./correlation-id": "./middleware/correlation-id.js",
+    "./error-handler": "./middleware/error-handler.js",
+    "./metrics": "./middleware/metrics.js",
+    "./failure-injector": "./middleware/failure-injector.js"
+  },
+  "scripts": {
+    "test": "jest"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "./tests/setup.js"
+    ]
   },
   "dependencies": {
-    "pg": "^8.11.0",
-    "redis": "^4.6.0",
-    "pino": "^8.17.0",
-    "pino-pretty": "^10.3.0",
-    "amqplib": "^0.10.3",
     "axios": "^1.6.0",
+    "express": "^4.18.0",
+    "pg": "^8.11.0",
+    "pino": "^8.17.0",
+    "prom-client": "^15.1.0",
+    "redis": "^4.6.0",
     "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
   }
 }

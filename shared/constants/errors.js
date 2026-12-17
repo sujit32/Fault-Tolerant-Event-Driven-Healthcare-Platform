@@ -1,5 +1,7 @@
+const { ErrorCode, HttpStatus } = require("./enums");
+
 class HealthcareError extends Error {
-  constructor(message, code, statusCode = 500) {
+  constructor(message, code, statusCode = HttpStatus.INTERNAL_SERVER_ERROR) {
     super(message);
     this.name = this.constructor.name;
     this.code = code;
@@ -10,42 +12,60 @@ class HealthcareError extends Error {
 
 class ValidationError extends HealthcareError {
   constructor(message, field = null) {
-    super(message, "VALIDATION_ERROR", 400);
+    super(message, ErrorCode.VALIDATION_ERROR, HttpStatus.BAD_REQUEST);
     this.field = field;
   }
 }
 
 class NotFoundError extends HealthcareError {
   constructor(message, resource = null) {
-    super(message, "NOT_FOUND", 404);
+    super(message, ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND);
     this.resource = resource;
   }
 }
 
 class ConflictError extends HealthcareError {
   constructor(message, conflictField = null) {
-    super(message, "CONFLICT", 409);
+    super(message, ErrorCode.CONFLICT, HttpStatus.CONFLICT);
     this.conflictField = conflictField;
   }
 }
 
 class ServiceUnavailableError extends HealthcareError {
   constructor(message, service = null) {
-    super(message, "SERVICE_UNAVAILABLE", 503);
+    super(
+      message,
+      ErrorCode.SERVICE_UNAVAILABLE,
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
     this.service = service;
   }
 }
 
 class TimeoutError extends HealthcareError {
   constructor(message, operation = null) {
-    super(message, "TIMEOUT", 504);
+    super(message, ErrorCode.TIMEOUT, HttpStatus.GATEWAY_TIMEOUT);
     this.operation = operation;
+  }
+}
+
+class InjectedFailureError extends HealthcareError {
+  constructor() {
+    super(
+      "Injected failure",
+      ErrorCode.INJECTED_FAILURE,
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
   }
 }
 
 class MessageProcessingError extends HealthcareError {
   constructor(message, messageId = null, retryable = true) {
-    super(message, "MESSAGE_PROCESSING_ERROR", 500);
+    super(
+      message,
+      ErrorCode.MESSAGE_PROCESSING_ERROR,
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
     this.messageId = messageId;
     this.retryable = retryable;
   }
@@ -53,7 +73,11 @@ class MessageProcessingError extends HealthcareError {
 
 class SagaExecutionError extends HealthcareError {
   constructor(message, sagaId = null, step = null) {
-    super(message, "SAGA_EXECUTION_ERROR", 500);
+    super(
+      message,
+      ErrorCode.SAGA_EXECUTION_ERROR,
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
     this.sagaId = sagaId;
     this.step = step;
   }
@@ -66,6 +90,7 @@ module.exports = {
   ConflictError,
   ServiceUnavailableError,
   TimeoutError,
+  InjectedFailureError,
   MessageProcessingError,
   SagaExecutionError,
 };

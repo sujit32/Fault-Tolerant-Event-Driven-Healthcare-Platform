@@ -1,34 +1,53 @@
 const { v4: uuidv4 } = require("uuid");
+const { MessageProcessingError } = require("../constants/errors");
+const { getCorrelationId } = require("./request-context");
 
-const createMessage = (eventType, payload, aggregateId) => {
+const EVENT_VERSION = "1.0";
+const REQUIRED_EVENT_FIELDS = ["eventId", "eventType", "payload"];
+
+const createEvent = ({
+  eventType,
+  aggregateId,
+  payload,
+  correlationId,
+  idempotencyKey,
+}) => {
+  const eventId = uuidv4();
   return {
-    eventId: uuidv4(),
+    eventId,
     eventType,
+    correlationId: correlationId || getCorrelationId() || uuidv4(),
     aggregateId,
-    aggregateType: eventType.split(".")[0],
     payload,
-    timestamp: Date.now(),
-    version: 1,
-  };
-};
-
-const createEvent = (eventType, data, correlationId) => {
-  return {
-    eventId: uuidv4(),
-    eventType,
-    payload: data,
-    correlationId: correlationId || uuidv4(),
     timestamp: new Date().toISOString(),
-    version: "1.0",
+    version: EVENT_VERSION,
+    idempotencyKey: idempotencyKey || eventId,
   };
 };
 
 const serializeMessage = (message) => Buffer.from(JSON.stringify(message));
 
-const deserializeMessage = (buffer) => JSON.parse(buffer.toString());
+const deserializeMessage = (buffer) => {
+  let event;
+  try {
+    event = JSON.parse(buffer.toString());
+  } catch (err) {
+    throw new MessageProcessingError("Invalid JSON message", null, false);
+  }
+  const missing = REQUIRED_EVENT_FIELDS.filter(
+    (field) => event?.[field] === undefined,
+  );
+  if (missing.length > 0) {
+    throw new MessageProcessingError(
+      `Invalid event envelope, missing: ${missing.join(", ")}`,
+      event?.eventId ?? null,
+      false,
+    );
+  }
+  return event;
+};
 
 module.exports = {
-  createMessage,
   createEvent,
   serializeMessage,
   deserializeMessage,

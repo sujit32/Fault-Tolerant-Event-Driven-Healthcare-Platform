@@ -1,3 +1,14 @@
+const { HttpMethod } = require("./enums");
+
+const toNumber = (value, fallback) => {
+  const parsed = Number(value);
+  return value === undefined || value === "" || !Number.isFinite(parsed)
+    ? fallback
+    : parsed;
+};
+
+const env = process.env;
+
 module.exports = {
   RETRY_CONFIG: {
     MAX_RETRIES: 5,
@@ -6,38 +17,37 @@ module.exports = {
     JITTER_FACTOR: 0.1,
     BACKOFF_MULTIPLIER: 2,
   },
-
+  HTTP_CLIENT_CONFIG: {
+    TIMEOUT_MS: toNumber(env.HTTP_TIMEOUT_MS, 5000),
+    MAX_RETRIES: toNumber(env.HTTP_MAX_RETRIES, 5),
+    RETRY_METHODS: [HttpMethod.GET, HttpMethod.PUT, HttpMethod.DELETE],
+  },
   QUEUE_CONFIG: {
     MESSAGE_TTL: 300000,
-    RETRY_TTL: 60000,
     PREFETCH: 10,
     DURABLE: true,
     MAX_LENGTH: 100000,
   },
-
   TIMEOUT_CONFIG: {
-    SERVICE_CALL: 5000,
-    DB_QUERY: 10000,
     SAGA_STEP: 15000,
+    SHUTDOWN: 10000,
   },
-
   IDEMPOTENCY: {
     TTL: 86400,
     KEY_PREFIX: "idempotency:",
   },
-
-  API_GATEWAY: {
-    RATE_LIMIT: 1000,
-    TIMEOUT: 30000,
-  },
-
   DATABASE: {
     CONNECTION_POOL_SIZE: 20,
     IDLE_TIMEOUT: 30000,
     STATEMENT_TIMEOUT: 15000,
+    CONNECTION_TIMEOUT: 5000,
   },
-
   METRICS: {
-    HISTOGRAM_BUCKETS: [0.1, 0.5, 1, 2, 5, 10, 50, 100, 500],
+    HTTP_BUCKETS_SECONDS: [
+      0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
+    ],
+  },
+  FAILURE_INJECTION_CONFIG: {
+    INITIAL_RATE: toNumber(env.FAILURE_RATE, 0),
   },
 };

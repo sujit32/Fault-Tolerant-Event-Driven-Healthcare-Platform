@@ -1,17 +1,15 @@
 const pino = require("pino");
+const { getCorrelationId } = require("./request-context");
 
-const transport = pino.transport({
-  target: "pino-pretty",
-  options: {
-    colorize: true,
-    singleLine: false,
-    translateTime: "SYS:standard",
+module.exports = pino({
+  level: process.env.LOG_LEVEL || "info",
+  base: null,
+  timestamp: pino.stdTimeFunctions.isoTime,
+  formatters: {
+    level: (label) => ({ level: label }),
+  },
+  mixin: () => {
+    const correlationId = getCorrelationId();
+    return correlationId ? { correlationId } : {};
   },
 });
-
-const logger = pino({
-  level: process.env.LOG_LEVEL || "info",
-  transport,
-});
-
-module.exports = logger;

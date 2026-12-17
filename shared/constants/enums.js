@@ -1,3 +1,19 @@
+const ServiceName = Object.freeze({
+  PATIENT: "patient-service",
+  APPOINTMENT: "appointment-service",
+  LAB: "lab-service",
+  PHARMACY: "pharmacy-service",
+  BILLING: "billing-service",
+  NOTIFICATION: "notification-service",
+  SAGA_ORCHESTRATOR: "saga-orchestrator",
+  DLQ_MANAGER: "dlq-manager",
+});
+
+const HealthStatus = Object.freeze({
+  UP: "UP",
+  DOWN: "DOWN",
+});
+
 const ServiceStatus = Object.freeze({
   ACTIVE: "ACTIVE",
   INACTIVE: "INACTIVE",
@@ -73,7 +89,75 @@ const SagaStatus = Object.freeze({
   FAILED: "FAILED",
 });
 
+const HttpMethod = Object.freeze({
+  GET: "GET",
+  POST: "POST",
+  PUT: "PUT",
+  DELETE: "DELETE",
+});
+
+const HttpStatus = Object.freeze({
+  OK: 200,
+  CREATED: 201,
+  NO_CONTENT: 204,
+  BAD_REQUEST: 400,
+  NOT_FOUND: 404,
+  REQUEST_TIMEOUT: 408,
+  CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+  BAD_GATEWAY: 502,
+  SERVICE_UNAVAILABLE: 503,
+  GATEWAY_TIMEOUT: 504,
+});
+
+const HttpHeader = Object.freeze({
+  CORRELATION_ID: "x-correlation-id",
+});
+
+const MessageHeader = Object.freeze({
+  RETRY_COUNT: "x-retry-count",
+  CORRELATION_ID: "x-correlation-id",
+});
+
+const ErrorCode = Object.freeze({
+  VALIDATION_ERROR: "VALIDATION_ERROR",
+  NOT_FOUND: "NOT_FOUND",
+  CONFLICT: "CONFLICT",
+  SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
+  TIMEOUT: "TIMEOUT",
+  UPSTREAM_ERROR: "UPSTREAM_ERROR",
+  MESSAGE_PROCESSING_ERROR: "MESSAGE_PROCESSING_ERROR",
+  SAGA_EXECUTION_ERROR: "SAGA_EXECUTION_ERROR",
+  INJECTED_FAILURE: "INJECTED_FAILURE",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+});
+
+const NetworkErrorCode = Object.freeze({
+  CONNECTION_REFUSED: "ECONNREFUSED",
+  CONNECTION_RESET: "ECONNRESET",
+  TIMED_OUT: "ETIMEDOUT",
+  ABORTED: "ECONNABORTED",
+  HOST_NOT_FOUND: "ENOTFOUND",
+  DNS_TEMPORARY_FAILURE: "EAI_AGAIN",
+});
+
+const PgErrorCode = Object.freeze({
+  UNIQUE_VIOLATION: "23505",
+  FOREIGN_KEY_VIOLATION: "23503",
+  CHECK_VIOLATION: "23514",
+  INVALID_TEXT_REPRESENTATION: "22P02",
+});
+
+const MetricName = Object.freeze({
+  HTTP_REQUESTS_TOTAL: "http_requests_total",
+  HTTP_REQUEST_DURATION: "http_request_duration_seconds",
+  INJECTED_FAILURES_TOTAL: "injected_failures_total",
+});
+
 module.exports = {
+  ServiceName,
+  HealthStatus,
   ServiceStatus,
   AppointmentStatus,
   LabOrderStatus,
@@ -82,4 +166,12 @@ module.exports = {
   NotificationType,
   EventType,
   SagaStatus,
+  HttpMethod,
+  HttpStatus,
+  HttpHeader,
+  MessageHeader,
+  ErrorCode,
+  NetworkErrorCode,
+  PgErrorCode,
+  MetricName,
 };
