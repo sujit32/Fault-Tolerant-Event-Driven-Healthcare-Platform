@@ -23,7 +23,12 @@
     "./failure-injector": "./middleware/failure-injector.js",
     "./async-handler": "./middleware/async-handler.js",
     "./patient-client": "./clients/patient-client.js",
-    "./domain/*": "./domain/*.js"
+    "./domain/*": "./domain/*.js",
+    "./amqp-connection": "./clients/amqp-connection.js",
+    "./topology": "./messaging/topology.js",
+    "./publisher": "./messaging/publisher.js",
+    "./consumer": "./messaging/consumer.js",
+    "./retry-handler": "./messaging/retry-handler.js"
   },
   "scripts": {
     "test": "jest"
@@ -35,6 +40,7 @@
     ]
   },
   "dependencies": {
+    "amqplib": "^0.10.3",
     "axios": "^1.6.0",
     "express": "^4.18.0",
     "pg": "^8.11.0",

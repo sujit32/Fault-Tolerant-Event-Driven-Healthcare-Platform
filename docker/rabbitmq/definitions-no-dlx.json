@@ -1,0 +1,568 @@
+{
+  "exchanges": [
+    {
+      "name": "healthcare.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "healthcare.retry",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "appointment-service.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "appointment-service.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "lab-service.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "lab-service.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "pharmacy-service.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "billing-service.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "billing-service.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "notification-service.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "notification-service.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "saga-orchestrator.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "saga-orchestrator.retry.1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.3",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.4",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "appointment-service",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "lab-service",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "pharmacy-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "pharmacy-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "pharmacy-service.events",
+      "destination_type": "queue",
+      "routing_key": "pharmacy-service",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "billing-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "billing-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "billing-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing-service",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "appointment.scheduled",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "appointment.cancelled",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "lab.result.ready",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "prescription.dispensed",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing.paid",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "notification-service",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "saga-orchestrator.events",
+      "destination_type": "queue",
+      "routing_key": "appointment.scheduled",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "saga-orchestrator.events",
+      "destination_type": "queue",
+      "routing_key": "prescription.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "saga-orchestrator.events",
+      "destination_type": "queue",
+      "routing_key": "billing.created",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "saga-orchestrator.events",
+      "destination_type": "queue",
+      "routing_key": "notification.sent",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.retry",
+      "vhost": "/",
+      "destination": "saga-orchestrator.events",
+      "destination_type": "queue",
+      "routing_key": "saga-orchestrator",
+      "arguments": {}
+    }
+  ]
+}

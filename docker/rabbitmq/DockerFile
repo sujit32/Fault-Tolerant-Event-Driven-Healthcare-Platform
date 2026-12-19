@@ -1,5 +1,3 @@
 FROM rabbitmq:3.12-management-alpine
-COPY rabbitmq.conf /etc/rabbitmq/
-COPY definitions.json /etc/rabbitmq/
-RUN chmod 644 /etc/rabbitmq/rabbitmq.conf && chmod 644 /etc/rabbitmq/definitions.json
-EXPOSE 5672 15672
+COPY rabbitmq.conf /etc/rabbitmq/rabbitmq.conf
+COPY enabled_plugins /etc/rabbitmq/enabled_plugins

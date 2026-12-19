@@ -1,0 +1,96 @@
+services:
+  postgres:
+    build:
+      context: ../docker/postgres
+    container_name: healthcare-postgres-rabbitmq
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in rabbitmq-system/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in rabbitmq-system/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in rabbitmq-system/.env}
+    volumes:
+      - postgres_data_rabbitmq:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - healthcare-rabbitmq
+
+  redis:
+    image: redis:7-alpine
+    container_name: healthcare-redis-rabbitmq
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - healthcare-rabbitmq
+
+  rabbitmq:
+    build:
+      context: ../docker/rabbitmq
+    container_name: healthcare-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in rabbitmq-system/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in rabbitmq-system/.env}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+      - "15692:15692"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "rabbitmq-diagnostics -q check_port_listener 5672 && rabbitmq-diagnostics -q check_port_listener 15672",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 30s
+    networks:
+      - healthcare-rabbitmq
+
+  rabbitmq-topology:
+    image: curlimages/curl:8.5.0
+    container_name: healthcare-rabbitmq-topology
+    environment:
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in rabbitmq-system/.env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in rabbitmq-system/.env}
+    volumes:
+      - ../docker/rabbitmq/definitions-${TOPOLOGY_PROFILE:?Set TOPOLOGY_PROFILE to events or no-dlx}.json:/definitions.json:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        curl -fsS --retry 30 --retry-delay 2 --retry-connrefused --retry-all-errors
+        -u "$${RABBITMQ_USER}:$${RABBITMQ_PASSWORD}"
+        -H "content-type: application/json"
+        -X POST http://rabbitmq:15672/api/definitions
+        -d @/definitions.json
+        && echo "Topology loaded"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - healthcare-rabbitmq
+
+volumes:
+  postgres_data_rabbitmq:
+  rabbitmq_data:
+
+networks:
+  healthcare-rabbitmq:
+    driver: bridge

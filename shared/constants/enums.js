@@ -131,6 +131,18 @@ const WorkflowStep = Object.freeze({
   NOTIFICATION: "NOTIFICATION",
 });
 
+const TopologyProfile = Object.freeze({
+  EVENTS: "events",
+  NO_DLX: "no-dlx",
+});
+
+const MessageOutcome = Object.freeze({
+  SUCCESS: "success",
+  RETRY: "retry",
+  DEAD_LETTERED: "dead_lettered",
+  REQUEUED: "requeued",
+});
+
 const HttpMethod = Object.freeze({
   GET: "GET",
   POST: "POST",
@@ -193,6 +205,10 @@ const PgErrorCode = Object.freeze({
 });
 
 const MetricName = Object.freeze({
+  MESSAGES_PUBLISHED_TOTAL: "messages_published_total",
+  MESSAGES_PROCESSED_TOTAL: "messages_processed_total",
+  MESSAGE_PROCESSING_DURATION: "message_processing_duration_seconds",
+  MESSAGE_END_TO_END_LATENCY: "message_end_to_end_latency_seconds",
   HTTP_REQUESTS_TOTAL: "http_requests_total",
   HTTP_REQUEST_DURATION: "http_request_duration_seconds",
   INJECTED_FAILURES_TOTAL: "injected_failures_total",
@@ -215,6 +231,8 @@ module.exports = {
   EventType,
   SagaStatus,
   WorkflowStep,
+  TopologyProfile,
+  MessageOutcome,
   HttpMethod,
   HttpStatus,
   HttpHeader,

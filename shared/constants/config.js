@@ -23,10 +23,14 @@ module.exports = {
     RETRY_METHODS: [HttpMethod.GET, HttpMethod.PUT, HttpMethod.DELETE],
   },
   QUEUE_CONFIG: {
-    MESSAGE_TTL: 300000,
     PREFETCH: 10,
-    DURABLE: true,
-    MAX_LENGTH: 100000,
+  },
+  AMQP_CONFIG: {
+    HEARTBEAT_SECONDS: 30,
+    RECONNECT_MIN_MS: 1000,
+    RECONNECT_MAX_MS: 10000,
+    READY_TIMEOUT_MS: 10000,
+    CONFIRM_TIMEOUT_MS: 10000,
   },
   TIMEOUT_CONFIG: {
     SAGA_STEP: 15000,
@@ -50,6 +54,9 @@ module.exports = {
   METRICS: {
     HTTP_BUCKETS_SECONDS: [
       0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
+    ],
+    MESSAGE_BUCKETS_SECONDS: [
+      0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60,
     ],
   },
   FAILURE_INJECTION_CONFIG: {
