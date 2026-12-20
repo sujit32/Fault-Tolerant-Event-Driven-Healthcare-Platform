@@ -1,5 +1,6 @@
 const { NotificationType, WorkflowStep } = require("@healthcare/shared/enums");
 const { WorkflowError } = require("@healthcare/shared/errors");
+const billingClient = require("@healthcare/shared/billing-client");
 const patientClient = require("@healthcare/shared/patient-client");
 const {
   validateRequiredFields,
@@ -12,6 +13,7 @@ const downstream = require("../clients/downstream.clients");
 
 const appointments = createAppointmentService({
   ensurePatient: async () => {},
+  ensureBillingEligible: billingClient.assertEligible,
 });
 
 const runStep = async (step, completedSteps, action) => {

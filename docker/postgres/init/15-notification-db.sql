@@ -37,3 +37,51 @@ CREATE TABLE processed_events (
   event_type VARCHAR(255) NOT NULL,
   processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE outbox_events (
+  id UUID PRIMARY KEY,
+  routing_key VARCHAR(255) NOT NULL,
+  event JSONB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT clock_timestamp(),
+  published_at TIMESTAMP
+);
+
+CREATE INDEX idx_outbox_pending ON outbox_events(created_at, id) WHERE published_at IS NULL;
+
+CREATE OR REPLACE FUNCTION enqueue_event(event_type TEXT, aggregate UUID, payload JSONB)
+RETURNS VOID AS $$
+DECLARE
+  event_id UUID := gen_random_uuid();
+BEGIN
+  INSERT INTO outbox_events (id, routing_key, event)
+  VALUES (
+    event_id,
+    event_type,
+    jsonb_build_object(
+      'eventId', event_id,
+      'eventType', event_type,
+      'correlationId', aggregate,
+      'aggregateId', aggregate,
+      'payload', payload,
+      'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'version', '1.0',
+      'idempotencyKey', event_id
+    )
+  );
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION emit_notifications_events()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF current_setting('app.outbox_enabled', true) IS DISTINCT FROM 'on' THEN
+    RETURN NULL;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    PERFORM enqueue_event('notification.sent', NEW.id, to_jsonb(NEW));
+  END IF;
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER notifications_emit_events AFTER INSERT OR UPDATE ON notifications FOR EACH ROW EXECUTE FUNCTION emit_notifications_events();

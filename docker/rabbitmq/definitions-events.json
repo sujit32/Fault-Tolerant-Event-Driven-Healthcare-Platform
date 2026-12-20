@@ -415,6 +415,22 @@
       "arguments": {}
     },
     {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing.hold.placed",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing.hold.released",
+      "arguments": {}
+    },
+    {
       "source": "healthcare.retry",
       "vhost": "/",
       "destination": "appointment-service.events",
@@ -436,6 +452,22 @@
       "destination": "lab-service.events",
       "destination_type": "queue",
       "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing.hold.placed",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "billing.hold.released",
       "arguments": {}
     },
     {

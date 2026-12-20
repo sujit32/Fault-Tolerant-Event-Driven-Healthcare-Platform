@@ -1,6 +1,5 @@
 const { AMQP_CONFIG } = require("../constants/config");
 const { MessageHeader } = require("../constants/enums");
-const { ServiceUnavailableError } = require("../constants/errors");
 const { ExchangeName } = require("./topology");
 const { messagesPublishedTotal } = require("./messaging-metrics");
 const { publishWithConfirm } = require("./publish-confirm");
@@ -11,36 +10,33 @@ const JSON_CONTENT_TYPE = "application/json";
 
 const createPublisher = (manager) => {
   let channel = null;
+  let creating = null;
 
-  const setupDone = manager
-    .addSetup(async (connection) => {
-      const created = await connection.createConfirmChannel();
-      created.on("error", (err) =>
-        logger.error({ err }, "Publisher channel error"),
-      );
-      created.on("close", () => {
-        if (channel === created) {
-          channel = null;
-        }
-      });
-      channel = created;
-    })
-    .catch((err) => logger.error({ err }, "Publisher setup failed"));
+  const createChannel = async () => {
+    const connection = await manager.ready(AMQP_CONFIG.READY_TIMEOUT_MS);
+    const created = await connection.createConfirmChannel();
+    created.on("error", (err) =>
+      logger.error({ err }, "Publisher channel error"),
+    );
+    created.on("close", () => {
+      if (channel === created) {
+        channel = null;
+      }
+    });
+    channel = created;
+    return created;
+  };
 
   const getChannel = async () => {
-    if (!channel) {
-      await setupDone;
+    if (channel) {
+      return channel;
     }
-    if (!channel) {
-      await manager.ready(AMQP_CONFIG.READY_TIMEOUT_MS);
+    if (!creating) {
+      creating = createChannel().finally(() => {
+        creating = null;
+      });
     }
-    if (!channel) {
-      throw new ServiceUnavailableError(
-        "Message broker unavailable",
-        "rabbitmq",
-      );
-    }
-    return channel;
+    return creating;
   };
 
   const publishRaw = async (exchange, routingKey, content, options = {}) => {

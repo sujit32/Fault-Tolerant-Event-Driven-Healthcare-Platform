@@ -36,7 +36,12 @@ const createHealthHandler = (name, healthChecks) => async (req, res) => {
     });
 };
 
-const createApp = ({ name, registerRoutes, healthChecks = [] }) => {
+const createApp = ({
+  name,
+  registerRoutes,
+  healthChecks = [],
+  injectHttpFailures = true,
+}) => {
   initMetrics(name);
 
   const app = express();
@@ -51,7 +56,9 @@ const createApp = ({ name, registerRoutes, healthChecks = [] }) => {
   app.get(METRICS_PATH, metricsHandler);
   app.use(FAILURE_INJECTION_PATH, failureInjectorRouter);
 
-  app.use(failureInjectorMiddleware);
+  if (injectHttpFailures) {
+    app.use(failureInjectorMiddleware);
+  }
   registerRoutes(app);
 
   app.use(notFoundHandler);

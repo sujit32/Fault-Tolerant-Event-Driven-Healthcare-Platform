@@ -1,4 +1,5 @@
 const { query } = require("../../clients/pg-pool");
+const { BillingStatus } = require("../../constants/enums");
 const { insertRow, updateWithTransition } = require("../db-helpers");
 const { BillingTransitions } = require("../transitions");
 
@@ -40,7 +41,16 @@ const updateStatus = (id, fields) =>
     resource: RESOURCE,
   });
 
+const hasUnresolvedRejection = async (patientId) => {
+  const result = await query(
+    "SELECT EXISTS (SELECT 1 FROM billing WHERE patient_id = $1 AND status = $2) AS held",
+    [patientId, BillingStatus.REJECTED],
+  );
+  return result.rows[0].held;
+};
+
 module.exports = {
+  hasUnresolvedRejection,
   findByPatientId,
   create,
   updateStatus,

@@ -33,7 +33,29 @@ const messageEndToEndLatency = new client.Histogram({
   registers: [register],
 });
 
+const duplicateMessagesTotal = new client.Counter({
+  name: MetricName.DUPLICATE_MESSAGES_TOTAL,
+  help: "Redelivered messages skipped by the idempotency check",
+  labelNames: ["queue"],
+  registers: [register],
+});
+
+const outboxPublishedTotal = new client.Counter({
+  name: MetricName.OUTBOX_PUBLISHED_TOTAL,
+  help: "Outbox events published to the broker",
+  registers: [register],
+});
+
+const outboxPendingEvents = new client.Gauge({
+  name: MetricName.OUTBOX_PENDING_EVENTS,
+  help: "Outbox events waiting to be published",
+  registers: [register],
+});
+
 module.exports = {
+  duplicateMessagesTotal,
+  outboxPublishedTotal,
+  outboxPendingEvents,
   messagesPublishedTotal,
   messagesProcessedTotal,
   messageProcessingDuration,

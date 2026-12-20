@@ -52,10 +52,10 @@ const collectFields = (columnMap, fields) => {
   return { columns, values };
 };
 
-const insertRow = async ({ table, columnMap, data }) => {
+const insertRow = async ({ table, columnMap, data, executor = query }) => {
   const { columns, values } = collectFields(columnMap, data);
   const placeholders = values.map((_, index) => `$${index + 1}`);
-  const result = await query(
+  const result = await executor(
     `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${placeholders.join(", ")}) RETURNING *`,
     values,
   );

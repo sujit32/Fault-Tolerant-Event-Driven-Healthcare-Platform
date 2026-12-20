@@ -28,7 +28,12 @@
     "./topology": "./messaging/topology.js",
     "./publisher": "./messaging/publisher.js",
     "./consumer": "./messaging/consumer.js",
-    "./retry-handler": "./messaging/retry-handler.js"
+    "./retry-handler": "./messaging/retry-handler.js",
+    "./billing-client": "./clients/billing-client.js",
+    "./outbox-relay": "./messaging/outbox-relay.js",
+    "./idempotent-handler": "./messaging/idempotent-handler.js",
+    "./event-dispatcher": "./messaging/event-dispatcher.js",
+    "./http/*": "./http/*.js"
   },
   "scripts": {
     "test": "jest"

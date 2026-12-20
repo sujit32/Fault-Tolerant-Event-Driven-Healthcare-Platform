@@ -106,6 +106,8 @@ const EventType = Object.freeze({
   PRESCRIPTION_DISPENSED: "prescription.dispensed",
   BILLING_CREATED: "billing.created",
   BILLING_PAID: "billing.paid",
+  BILLING_HOLD_PLACED: "billing.hold.placed",
+  BILLING_HOLD_RELEASED: "billing.hold.released",
   NOTIFICATION_SENT: "notification.sent",
 });
 
@@ -209,6 +211,9 @@ const MetricName = Object.freeze({
   MESSAGES_PROCESSED_TOTAL: "messages_processed_total",
   MESSAGE_PROCESSING_DURATION: "message_processing_duration_seconds",
   MESSAGE_END_TO_END_LATENCY: "message_end_to_end_latency_seconds",
+  DUPLICATE_MESSAGES_TOTAL: "duplicate_messages_total",
+  OUTBOX_PUBLISHED_TOTAL: "outbox_published_total",
+  OUTBOX_PENDING_EVENTS: "outbox_pending_events",
   HTTP_REQUESTS_TOTAL: "http_requests_total",
   HTTP_REQUEST_DURATION: "http_request_duration_seconds",
   INJECTED_FAILURES_TOTAL: "injected_failures_total",

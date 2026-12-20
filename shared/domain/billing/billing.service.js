@@ -29,6 +29,12 @@ const createBillingService = ({ ensurePatient }) => ({
     return repository.create(data);
   },
 
+  async getEligibility(patientId) {
+    validateUUID(patientId, "patientId");
+    const held = await repository.hasUnresolvedRejection(patientId);
+    return { patientId, eligible: !held };
+  },
+
   async updateStatus(id, data) {
     validateUUID(id);
     validateEnum(data.status, BillingStatus, "status");

@@ -6,6 +6,7 @@ x-service-env: &service-env
   POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in rest-system/.env}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in rest-system/.env}
   FAILURE_RATE: ${FAILURE_RATE:-0}
+  BILLING_CHECK_ENABLED: ${BILLING_CHECK_ENABLED:-true}
   HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-5000}
   HTTP_MAX_RETRIES: ${HTTP_MAX_RETRIES:-5}
 
@@ -104,8 +105,11 @@ services:
       PORT: "3003"
       POSTGRES_DB: "lab_db"
       PATIENT_SERVICE_URL: "http://patient-service:3001"
+      BILLING_SERVICE_URL: "http://billing-service:3005"
     depends_on:
       patient-service:
+        condition: service_healthy
+      billing-service:
         condition: service_healthy
     ports:
       - "3003:3003"

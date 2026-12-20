@@ -10,7 +10,12 @@ const {
 
 const REQUIRED_FIELDS = ["patientId", "testName"];
 
-const createLabService = ({ ensurePatient }) => ({
+const allowAll = async () => {};
+
+const createLabService = ({
+  ensurePatient,
+  ensureBillingEligible = allowAll,
+}) => ({
   async getByPatientId(patientId) {
     validateUUID(patientId, "patientId");
     await ensurePatient(patientId);
@@ -27,6 +32,7 @@ const createLabService = ({ ensurePatient }) => ({
       "expectedCompletionDate",
     );
     await ensurePatient(data.patientId);
+    await ensureBillingEligible(data.patientId);
     return repository.create(data);
   },
 

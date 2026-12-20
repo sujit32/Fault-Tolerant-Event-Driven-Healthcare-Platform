@@ -1,3 +1,28 @@
+x-service-env: &service-env
+  NODE_ENV: ${NODE_ENV:?Set NODE_ENV in rabbitmq-system/.env}
+  LOG_LEVEL: ${LOG_LEVEL:?Set LOG_LEVEL in rabbitmq-system/.env}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in rabbitmq-system/.env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in rabbitmq-system/.env}
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in rabbitmq-system/.env}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in rabbitmq-system/.env}
+  TOPOLOGY_PROFILE: ${TOPOLOGY_PROFILE:?Set TOPOLOGY_PROFILE to events or no-dlx}
+  FAILURE_RATE: ${FAILURE_RATE:-0}
+  OUTBOX_POLL_MS: ${OUTBOX_POLL_MS:-200}
+  BILLING_CHECK_ENABLED: ${BILLING_CHECK_ENABLED:-true}
+
+x-service-healthcheck: &service-healthcheck
+  test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT}/health"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 20s
+
 services:
   postgres:
     build:
@@ -9,6 +34,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in rabbitmq-system/.env}
     volumes:
       - postgres_data_rabbitmq:/var/lib/postgresql/data
+      - ../docker/postgres/outbox/99-enable-outbox.sql:/docker-entrypoint-initdb.d/99-enable-outbox.sql:ro
     ports:
       - "5432:5432"
     healthcheck:
@@ -44,6 +70,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in rabbitmq-system/.env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in rabbitmq-system/.env}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Set RABBITMQ_ERLANG_COOKIE in rabbitmq-system/.env}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     ports:
@@ -51,13 +78,9 @@ services:
       - "15672:15672"
       - "15692:15692"
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "rabbitmq-diagnostics -q check_port_listener 5672 && rabbitmq-diagnostics -q check_port_listener 15672",
-        ]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:15672/"]
       interval: 10s
-      timeout: 15s
+      timeout: 5s
       retries: 12
       start_period: 30s
     networks:
@@ -84,6 +107,148 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: "no"
+    networks:
+      - healthcare-rabbitmq
+
+  patient-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/patient-service
+    container_name: healthcare-patient-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3001"
+      POSTGRES_DB: "patient_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
+  appointment-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/appointment-service
+    container_name: healthcare-appointment-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3002"
+      POSTGRES_DB: "appointment_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3002:3002"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
+  lab-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/lab-service
+    container_name: healthcare-lab-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3003"
+      POSTGRES_DB: "lab_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3003:3003"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
+  pharmacy-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/pharmacy-service
+    container_name: healthcare-pharmacy-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3004"
+      POSTGRES_DB: "pharmacy_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3004:3004"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
+  billing-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/billing-service
+    container_name: healthcare-billing-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3005"
+      POSTGRES_DB: "billing_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3005:3005"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
+  notification-service:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/notification-service
+    container_name: healthcare-notification-service-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3006"
+      POSTGRES_DB: "notification_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3006:3006"
+    healthcheck: *service-healthcheck
     networks:
       - healthcare-rabbitmq
 

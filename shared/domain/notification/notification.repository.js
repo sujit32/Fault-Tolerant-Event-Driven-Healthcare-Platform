@@ -12,8 +12,8 @@ const COLUMNS = {
   recipientPhone: "recipient_phone",
 };
 
-const create = (data) =>
-  insertRow({ table: "notifications", columnMap: COLUMNS, data });
+const create = (data, executor) =>
+  insertRow({ table: "notifications", columnMap: COLUMNS, data, executor });
 
 const findByPatientId = async (patientId, { limit, offset }) => {
   const result = await query(

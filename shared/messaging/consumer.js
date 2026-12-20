@@ -48,6 +48,8 @@ const processMessage = async ({
   return outcome;
 };
 
+const CONSUMER_RECOVERY_DELAY_MS = 1000;
+
 const startConsumer = ({
   manager,
   service,
@@ -58,12 +60,28 @@ const startConsumer = ({
 }) => {
   const dlqEnabled = profile !== TopologyProfile.NO_DLX;
   let channel = null;
+  let stopped = false;
 
-  const ready = manager.addSetup(async (connection) => {
+  const attach = async (connection) => {
     const created = await connection.createConfirmChannel();
     created.on("error", (err) =>
       logger.error({ err, queue }, "Consumer channel error"),
     );
+    created.on("close", () => {
+      if (channel === created) {
+        channel = null;
+      }
+      if (!stopped && manager.connection === connection) {
+        logger.warn({ queue }, "Consumer channel closed, re-attaching");
+        setTimeout(
+          () =>
+            attach(connection).catch((err) =>
+              logger.error({ err, queue }, "Re-attach failed"),
+            ),
+          CONSUMER_RECOVERY_DELAY_MS,
+        );
+      }
+    });
     await created.prefetch(prefetch);
     await created.consume(queue, (msg) => {
       if (msg) {
@@ -81,15 +99,19 @@ const startConsumer = ({
     });
     channel = created;
     logger.info({ queue, prefetch, dlqEnabled }, "Consumer started");
-  });
+  };
+
+  const ready = manager.addSetup(attach);
   ready.catch((err) => logger.error({ err, queue }, "Consumer setup failed"));
 
   return {
     ready,
     stop: async () => {
+      stopped = true;
       if (channel) {
-        await channel.close().catch(() => {});
+        const closing = channel;
         channel = null;
+        await closing.close().catch(() => {});
       }
     },
   };

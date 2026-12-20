@@ -26,6 +26,21 @@ const getPool = () => {
 
 const query = (text, values) => getPool().query(text, values);
 
+const withTransaction = async (work) => {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
 const closePool = async () => {
   if (pool) {
     const closing = pool;
@@ -37,5 +52,6 @@ const closePool = async () => {
 module.exports = {
   getPool,
   query,
+  withTransaction,
   closePool,
 };

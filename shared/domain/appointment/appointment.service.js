@@ -16,7 +16,12 @@ const REQUIRED_FIELDS = [
   "appointmentDate",
 ];
 
-const createAppointmentService = ({ ensurePatient }) => ({
+const allowAll = async () => {};
+
+const createAppointmentService = ({
+  ensurePatient,
+  ensureBillingEligible = allowAll,
+}) => ({
   async getByPatientId(patientId) {
     validateUUID(patientId, "patientId");
     await ensurePatient(patientId);
@@ -33,6 +38,7 @@ const createAppointmentService = ({ ensurePatient }) => ({
       "durationMinutes",
     );
     await ensurePatient(data.patientId);
+    await ensureBillingEligible(data.patientId);
     return repository.create(data);
   },
 

@@ -114,9 +114,54 @@ describe("appointment service", () => {
       service.updateStatus(PATIENT_ID, "DONE"),
     ).rejects.toMatchObject({ statusCode: 400 });
   });
+
+  it("checks billing eligibility after the patient and before creating", async () => {
+    const ensureBillingEligible = jest.fn().mockResolvedValue();
+    const guarded = createAppointmentService({
+      ensurePatient,
+      ensureBillingEligible,
+    });
+    appointmentRepository.create.mockResolvedValue({ id: "x" });
+    await guarded.create(valid);
+    expect(ensureBillingEligible).toHaveBeenCalledWith(PATIENT_ID);
+    expect(ensurePatient.mock.invocationCallOrder[0]).toBeLessThan(
+      ensureBillingEligible.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("does not create when the patient has a billing hold", async () => {
+    const guarded = createAppointmentService({
+      ensurePatient,
+      ensureBillingEligible: jest
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error("hold"), { statusCode: 409 }),
+        ),
+    });
+    await expect(guarded.create(valid)).rejects.toMatchObject({
+      statusCode: 409,
+    });
+    expect(appointmentRepository.create).not.toHaveBeenCalled();
+  });
 });
 
 describe("lab, pharmacy and billing services", () => {
+  it("blocks lab orders for a patient with a billing hold", async () => {
+    const labRepository = require("../domain/lab/lab.repository");
+    const lab = createLabService({
+      ensurePatient,
+      ensureBillingEligible: jest
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error("hold"), { statusCode: 409 }),
+        ),
+    });
+    await expect(
+      lab.create({ patientId: PATIENT_ID, testName: "Glucose" }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    expect(labRepository.create).not.toHaveBeenCalled();
+  });
+
   it("validates lab orders", async () => {
     const lab = createLabService({ ensurePatient });
     await expect(lab.create({ patientId: PATIENT_ID })).rejects.toMatchObject({
