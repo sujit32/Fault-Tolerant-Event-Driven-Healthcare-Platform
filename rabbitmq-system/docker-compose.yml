@@ -252,6 +252,28 @@ services:
     networks:
       - healthcare-rabbitmq
 
+  dlq-manager:
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/dlq-manager
+    container_name: healthcare-dlq-manager-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3008"
+      POSTGRES_DB: "dlq_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "3008:3008"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
 volumes:
   postgres_data_rabbitmq:
   rabbitmq_data:

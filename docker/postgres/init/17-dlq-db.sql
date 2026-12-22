@@ -4,19 +4,24 @@
 
 CREATE TABLE dlq_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  message_id VARCHAR(255) UNIQUE,
-  exchange_name VARCHAR(255),
-  queue_name VARCHAR(255),
+  dedupe_key VARCHAR(255) UNIQUE NOT NULL,
+  message_id VARCHAR(255),
+  source_queue VARCHAR(255) NOT NULL,
   routing_key VARCHAR(255),
+  event_type VARCHAR(255),
+  payload_raw TEXT NOT NULL,
+  payload_valid BOOLEAN NOT NULL,
   payload JSONB,
   headers JSONB,
-  retry_count INTEGER DEFAULT 0,
+  retry_count INTEGER NOT NULL DEFAULT 0,
+  failure_count INTEGER NOT NULL DEFAULT 1,
+  replay_count INTEGER NOT NULL DEFAULT 0,
   error_message TEXT,
-  failed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
+  failed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   replayed_at TIMESTAMP,
-  status VARCHAR(50) DEFAULT 'PENDING',
   CONSTRAINT dlq_status_check CHECK (status IN ('PENDING', 'REPLAYED', 'ARCHIVED', 'DISCARDED'))
 );
 
-CREATE INDEX idx_dlq_status ON dlq_messages(status);
-CREATE INDEX idx_dlq_queue ON dlq_messages(queue_name);
+CREATE INDEX idx_dlq_status_failed ON dlq_messages(status, failed_at DESC);
+CREATE INDEX idx_dlq_source_queue ON dlq_messages(source_queue);

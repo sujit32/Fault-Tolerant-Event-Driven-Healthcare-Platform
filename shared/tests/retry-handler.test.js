@@ -64,6 +64,7 @@ describe("handleFailure", () => {
       expect(exchange).toBe("");
       expect(key).toBe(`${SERVICE}.retry.${tier}`);
       expect(options.headers["x-retry-count"]).toBe(tier);
+      expect(options.headers["x-last-error"]).toBe("boom");
       expect(Number(options.expiration)).toBeGreaterThanOrEqual(min);
       expect(Number(options.expiration)).toBeLessThanOrEqual(max);
       expect(options.persistent).toBe(true);

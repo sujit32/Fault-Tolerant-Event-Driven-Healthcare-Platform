@@ -174,6 +174,8 @@ const HttpHeader = Object.freeze({
 const MessageHeader = Object.freeze({
   RETRY_COUNT: "x-retry-count",
   CORRELATION_ID: "x-correlation-id",
+  LAST_ERROR: "x-last-error",
+  REPLAYED_FROM: "x-replayed-from",
 });
 
 const ErrorCode = Object.freeze({
@@ -211,6 +213,9 @@ const MetricName = Object.freeze({
   MESSAGES_PROCESSED_TOTAL: "messages_processed_total",
   MESSAGE_PROCESSING_DURATION: "message_processing_duration_seconds",
   MESSAGE_END_TO_END_LATENCY: "message_end_to_end_latency_seconds",
+  DLQ_MESSAGES_STORED_TOTAL: "dlq_messages_stored_total",
+  DLQ_MESSAGES_REPLAYED_TOTAL: "dlq_messages_replayed_total",
+  DLQ_PENDING_MESSAGES: "dlq_pending_messages",
   DUPLICATE_MESSAGES_TOTAL: "duplicate_messages_total",
   OUTBOX_PUBLISHED_TOTAL: "outbox_published_total",
   OUTBOX_PENDING_EVENTS: "outbox_pending_events",

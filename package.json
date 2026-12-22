@@ -24,6 +24,8 @@
     "rabbitmq:generate": "node scripts/rabbitmq/generate-definitions.js",
     "rabbitmq:check": "node scripts/rabbitmq/generate-definitions.js --check",
     "rabbitmq:demo": "node --env-file=rabbitmq-system/.env scripts/rabbitmq/retry-demo.js",
+    "dlq": "node scripts/dlq-cli.js",
+    "dlq:demo": "node --env-file=rabbitmq-system/.env scripts/dlq-demo.js",
     "smoke:rest": "node scripts/smoke.js rest",
     "smoke:rabbitmq": "node scripts/smoke.js rabbitmq",
     "rest:up": "cd rest-system && docker-compose up -d",

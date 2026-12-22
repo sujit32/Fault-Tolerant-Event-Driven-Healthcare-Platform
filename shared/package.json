@@ -33,7 +33,9 @@
     "./outbox-relay": "./messaging/outbox-relay.js",
     "./idempotent-handler": "./messaging/idempotent-handler.js",
     "./event-dispatcher": "./messaging/event-dispatcher.js",
-    "./http/*": "./http/*.js"
+    "./http/*": "./http/*.js",
+    "./dlq-consumer": "./messaging/dlq-consumer.js",
+    "./dlq-message": "./messaging/dlq-message.js"
   },
   "scripts": {
     "test": "jest"

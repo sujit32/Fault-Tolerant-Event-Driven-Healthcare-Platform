@@ -52,7 +52,30 @@ const outboxPendingEvents = new client.Gauge({
   registers: [register],
 });
 
+const dlqMessagesStoredTotal = new client.Counter({
+  name: MetricName.DLQ_MESSAGES_STORED_TOTAL,
+  help: "Dead letter messages persisted, by outcome",
+  labelNames: ["source_queue", "outcome"],
+  registers: [register],
+});
+
+const dlqMessagesReplayedTotal = new client.Counter({
+  name: MetricName.DLQ_MESSAGES_REPLAYED_TOTAL,
+  help: "Dead letter messages replayed",
+  labelNames: ["source_queue"],
+  registers: [register],
+});
+
+const dlqPendingMessages = new client.Gauge({
+  name: MetricName.DLQ_PENDING_MESSAGES,
+  help: "Dead letter messages waiting for a decision",
+  registers: [register],
+});
+
 module.exports = {
+  dlqMessagesStoredTotal,
+  dlqMessagesReplayedTotal,
+  dlqPendingMessages,
   duplicateMessagesTotal,
   outboxPublishedTotal,
   outboxPendingEvents,

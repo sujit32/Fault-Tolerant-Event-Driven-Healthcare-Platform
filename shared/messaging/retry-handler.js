@@ -24,7 +24,9 @@ const deadLetter = (channel, msg, dlqEnabled) => {
   return dlqEnabled ? MessageOutcome.DEAD_LETTERED : MessageOutcome.REQUEUED;
 };
 
-const scheduleRetry = async (channel, msg, service, retryCount) => {
+const MAX_ERROR_LENGTH = 500;
+
+const scheduleRetry = async (channel, msg, service, retryCount, error) => {
   const tier = retryCount + 1;
   const delay = calculateBackoffDelay(retryCount);
   const {
@@ -46,7 +48,14 @@ const scheduleRetry = async (channel, msg, service, retryCount) => {
       messageId,
       correlationId,
       type,
-      headers: { ...headers, [MessageHeader.RETRY_COUNT]: tier },
+      headers: {
+        ...headers,
+        [MessageHeader.RETRY_COUNT]: tier,
+        [MessageHeader.LAST_ERROR]: String(error?.message ?? error).slice(
+          0,
+          MAX_ERROR_LENGTH,
+        ),
+      },
     },
   );
   channel.ack(msg);
@@ -73,6 +82,7 @@ const handleFailure = async ({ channel, msg, error, service, dlqEnabled }) => {
       msg,
       service,
       retryCount,
+      error,
     );
     logger.warn(
       { err: error.message, service, tier, delayMs: delay },
