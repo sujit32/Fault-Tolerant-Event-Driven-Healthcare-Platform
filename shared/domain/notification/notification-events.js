@@ -37,6 +37,9 @@ const EVENT_NOTIFICATIONS = {
 const buildHandler =
   (spec) =>
   async (event, { client }) => {
+    if (event.sagaId) {
+      return;
+    }
     const executor = (text, values) => client.query(text, values);
     const payload = event.payload;
     const patient = await replicaRepository.findPatient(

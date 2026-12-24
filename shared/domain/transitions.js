@@ -26,9 +26,18 @@ const AppointmentTransitions = Object.freeze({
 });
 
 const LabOrderTransitions = Object.freeze({
-  [LabOrderStatus.ORDERED]: [LabOrderStatus.SAMPLE_COLLECTED, LabOrderStatus.CANCELLED],
-  [LabOrderStatus.SAMPLE_COLLECTED]: [LabOrderStatus.IN_PROGRESS, LabOrderStatus.CANCELLED],
-  [LabOrderStatus.IN_PROGRESS]: [LabOrderStatus.COMPLETED, LabOrderStatus.CANCELLED],
+  [LabOrderStatus.ORDERED]: [
+    LabOrderStatus.SAMPLE_COLLECTED,
+    LabOrderStatus.CANCELLED,
+  ],
+  [LabOrderStatus.SAMPLE_COLLECTED]: [
+    LabOrderStatus.IN_PROGRESS,
+    LabOrderStatus.CANCELLED,
+  ],
+  [LabOrderStatus.IN_PROGRESS]: [
+    LabOrderStatus.COMPLETED,
+    LabOrderStatus.CANCELLED,
+  ],
   [LabOrderStatus.COMPLETED]: [LabOrderStatus.REVIEWED],
   [LabOrderStatus.REVIEWED]: [],
   [LabOrderStatus.CANCELLED]: [],
@@ -55,12 +64,21 @@ const PrescriptionTransitions = Object.freeze({
 });
 
 const BillingTransitions = Object.freeze({
-  [BillingStatus.PENDING]: [BillingStatus.SUBMITTED, BillingStatus.PAID],
-  [BillingStatus.SUBMITTED]: [BillingStatus.APPROVED, BillingStatus.REJECTED],
-  [BillingStatus.APPROVED]: [BillingStatus.PAID],
+  [BillingStatus.PENDING]: [
+    BillingStatus.SUBMITTED,
+    BillingStatus.PAID,
+    BillingStatus.CANCELLED,
+  ],
+  [BillingStatus.SUBMITTED]: [
+    BillingStatus.APPROVED,
+    BillingStatus.REJECTED,
+    BillingStatus.CANCELLED,
+  ],
+  [BillingStatus.APPROVED]: [BillingStatus.PAID, BillingStatus.CANCELLED],
   [BillingStatus.REJECTED]: [BillingStatus.APPEALED],
   [BillingStatus.APPEALED]: [BillingStatus.APPROVED, BillingStatus.REJECTED],
   [BillingStatus.PAID]: [],
+  [BillingStatus.CANCELLED]: [],
 });
 
 module.exports = {

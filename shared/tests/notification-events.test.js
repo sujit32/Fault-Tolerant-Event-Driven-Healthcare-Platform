@@ -63,3 +63,14 @@ describe("notification event handlers", () => {
     expect(notificationRepository.create).not.toHaveBeenCalled();
   });
 });
+
+describe("saga events", () => {
+  it("does not notify for changes made by a saga", async () => {
+    const client = { query: jest.fn() };
+    await notificationEventHandlers[EventType.APPOINTMENT_SCHEDULED](
+      { sagaId: "s-1", payload: {} },
+      { client },
+    );
+    expect(client.query).not.toHaveBeenCalled();
+  });
+});

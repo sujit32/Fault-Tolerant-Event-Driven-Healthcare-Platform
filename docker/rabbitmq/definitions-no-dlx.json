@@ -697,6 +697,22 @@
       "arguments": {}
     },
     {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.appointment.requested",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "appointment-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.appointment.cancel",
+      "arguments": {}
+    },
+    {
       "source": "healthcare.retry",
       "vhost": "/",
       "destination": "appointment-service.events",
@@ -737,6 +753,22 @@
       "arguments": {}
     },
     {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.lab.requested",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "lab-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.lab.cancel",
+      "arguments": {}
+    },
+    {
       "source": "healthcare.retry",
       "vhost": "/",
       "destination": "lab-service.events",
@@ -761,6 +793,22 @@
       "arguments": {}
     },
     {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "pharmacy-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.prescription.requested",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "pharmacy-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.prescription.cancel",
+      "arguments": {}
+    },
+    {
       "source": "healthcare.retry",
       "vhost": "/",
       "destination": "pharmacy-service.events",
@@ -782,6 +830,22 @@
       "destination": "billing-service.events",
       "destination_type": "queue",
       "routing_key": "patient.updated",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "billing-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.billing.requested",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "billing-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.billing.cancel",
       "arguments": {}
     },
     {
@@ -849,6 +913,22 @@
       "arguments": {}
     },
     {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.notification.requested",
+      "arguments": {}
+    },
+    {
+      "source": "healthcare.events",
+      "vhost": "/",
+      "destination": "notification-service.events",
+      "destination_type": "queue",
+      "routing_key": "saga.notification.correct",
+      "arguments": {}
+    },
+    {
       "source": "healthcare.retry",
       "vhost": "/",
       "destination": "notification-service.events",
@@ -861,7 +941,7 @@
       "vhost": "/",
       "destination": "saga-orchestrator.events",
       "destination_type": "queue",
-      "routing_key": "appointment.scheduled",
+      "routing_key": "saga.step.succeeded",
       "arguments": {}
     },
     {
@@ -869,23 +949,7 @@
       "vhost": "/",
       "destination": "saga-orchestrator.events",
       "destination_type": "queue",
-      "routing_key": "prescription.created",
-      "arguments": {}
-    },
-    {
-      "source": "healthcare.events",
-      "vhost": "/",
-      "destination": "saga-orchestrator.events",
-      "destination_type": "queue",
-      "routing_key": "billing.created",
-      "arguments": {}
-    },
-    {
-      "source": "healthcare.events",
-      "vhost": "/",
-      "destination": "saga-orchestrator.events",
-      "destination_type": "queue",
-      "routing_key": "notification.sent",
+      "routing_key": "saga.step.failed",
       "arguments": {}
     },
     {

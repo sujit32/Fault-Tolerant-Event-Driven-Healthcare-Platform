@@ -72,6 +72,7 @@ const BillingStatus = Object.freeze({
   PAID: "PAID",
   REJECTED: "REJECTED",
   APPEALED: "APPEALED",
+  CANCELLED: "CANCELLED",
 });
 
 const NotificationType = Object.freeze({
@@ -117,6 +118,38 @@ const SagaStatus = Object.freeze({
   COMPENSATING: "COMPENSATING",
   COMPLETED: "COMPLETED",
   FAILED: "FAILED",
+  COMPENSATION_FAILED: "COMPENSATION_FAILED",
+});
+
+const SagaType = Object.freeze({
+  PATIENT_CARE: "PATIENT_CARE",
+});
+
+const SagaAction = Object.freeze({
+  FORWARD: "FORWARD",
+  COMPENSATE: "COMPENSATE",
+});
+
+const SagaStepStatus = Object.freeze({
+  PENDING: "PENDING",
+  DONE: "DONE",
+  FAILED: "FAILED",
+  CANCELLED: "CANCELLED",
+});
+
+const SagaMessageType = Object.freeze({
+  APPOINTMENT_REQUESTED: "saga.appointment.requested",
+  APPOINTMENT_CANCEL: "saga.appointment.cancel",
+  LAB_REQUESTED: "saga.lab.requested",
+  LAB_CANCEL: "saga.lab.cancel",
+  PRESCRIPTION_REQUESTED: "saga.prescription.requested",
+  PRESCRIPTION_CANCEL: "saga.prescription.cancel",
+  BILLING_REQUESTED: "saga.billing.requested",
+  BILLING_CANCEL: "saga.billing.cancel",
+  NOTIFICATION_REQUESTED: "saga.notification.requested",
+  NOTIFICATION_CORRECT: "saga.notification.correct",
+  STEP_SUCCEEDED: "saga.step.succeeded",
+  STEP_FAILED: "saga.step.failed",
 });
 
 const DlqStatus = Object.freeze({
@@ -128,6 +161,7 @@ const DlqStatus = Object.freeze({
 
 const WorkflowStep = Object.freeze({
   APPOINTMENT: "APPOINTMENT",
+  LAB: "LAB",
   PRESCRIPTION: "PRESCRIPTION",
   BILLING: "BILLING",
   NOTIFICATION: "NOTIFICATION",
@@ -155,6 +189,7 @@ const HttpMethod = Object.freeze({
 const HttpStatus = Object.freeze({
   OK: 200,
   CREATED: 201,
+  ACCEPTED: 202,
   NO_CONTENT: 204,
   BAD_REQUEST: 400,
   NOT_FOUND: 404,
@@ -234,6 +269,8 @@ const MetricName = Object.freeze({
   HTTP_REQUESTS_TOTAL: "http_requests_total",
   HTTP_REQUEST_DURATION: "http_request_duration_seconds",
   INJECTED_FAILURES_TOTAL: "injected_failures_total",
+  SAGAS_FINISHED_TOTAL: "sagas_finished_total",
+  SAGA_DURATION: "saga_duration_seconds",
 });
 
 module.exports = {
@@ -252,6 +289,10 @@ module.exports = {
   NotificationType,
   EventType,
   SagaStatus,
+  SagaType,
+  SagaAction,
+  SagaStepStatus,
+  SagaMessageType,
   WorkflowStep,
   TopologyProfile,
   MessageOutcome,

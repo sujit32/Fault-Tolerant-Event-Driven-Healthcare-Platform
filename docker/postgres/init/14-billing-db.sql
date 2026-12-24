@@ -24,7 +24,7 @@ CREATE TABLE billing (
   notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT billing_status_check CHECK (status IN ('PENDING', 'SUBMITTED', 'APPROVED', 'PAID', 'REJECTED', 'APPEALED'))
+  CONSTRAINT billing_status_check CHECK (status IN ('PENDING', 'SUBMITTED', 'APPROVED', 'PAID', 'REJECTED', 'APPEALED', 'CANCELLED'))
 );
 
 CREATE INDEX idx_billing_patient_id ON billing(patient_id);
@@ -42,6 +42,16 @@ CREATE TABLE patient_replicas (
 );
 
 CREATE INDEX idx_patient_replicas_email ON patient_replicas(email);
+
+CREATE TABLE saga_steps (
+  saga_id UUID NOT NULL,
+  step VARCHAR(50) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  record_id UUID,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (saga_id, step),
+  CONSTRAINT saga_step_status_check CHECK (status IN ('PENDING', 'DONE', 'FAILED', 'CANCELLED'))
+);
 
 CREATE TABLE processed_events (
   event_id VARCHAR(255) PRIMARY KEY,
@@ -66,6 +76,7 @@ RETURNS VOID AS $$
 DECLARE
   event_id UUID := gen_random_uuid();
   correlation TEXT := COALESCE(NULLIF(current_setting('app.correlation_id', true), ''), aggregate::text);
+  saga TEXT := NULLIF(current_setting('app.saga_id', true), '');
 BEGIN
   INSERT INTO outbox_events (id, routing_key, event)
   VALUES (
@@ -81,7 +92,7 @@ BEGIN
       'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
       'version', '1.0',
       'idempotencyKey', event_id
-    )
+    ) || CASE WHEN saga IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('sagaId', saga) END
   );
 END;
 $$ LANGUAGE plpgsql;

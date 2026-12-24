@@ -40,7 +40,18 @@ const dispense = (id) =>
     resource: RESOURCE,
   });
 
+const cancel = (id) =>
+  updateWithTransition({
+    table: "prescriptions",
+    id,
+    columnMap: { status: "status" },
+    fields: { status: PrescriptionStatus.CANCELLED },
+    transitions: PrescriptionTransitions,
+    resource: RESOURCE,
+  });
+
 module.exports = {
+  cancel,
   findByPatientId,
   create,
   dispense,

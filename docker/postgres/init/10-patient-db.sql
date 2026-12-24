@@ -59,6 +59,7 @@ RETURNS VOID AS $$
 DECLARE
   event_id UUID := gen_random_uuid();
   correlation TEXT := COALESCE(NULLIF(current_setting('app.correlation_id', true), ''), aggregate::text);
+  saga TEXT := NULLIF(current_setting('app.saga_id', true), '');
 BEGIN
   INSERT INTO outbox_events (id, routing_key, event)
   VALUES (
@@ -74,7 +75,7 @@ BEGIN
       'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
       'version', '1.0',
       'idempotencyKey', event_id
-    )
+    ) || CASE WHEN saga IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('sagaId', saga) END
   );
 END;
 $$ LANGUAGE plpgsql;

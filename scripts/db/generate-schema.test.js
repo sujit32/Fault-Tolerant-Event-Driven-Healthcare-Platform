@@ -63,9 +63,9 @@ test("no cross-database foreign keys and no ssn column", () => {
   });
 });
 
-test("every service database has an outbox and the emit triggers", () => {
-  assert.strictEqual(SERVICE_FILES.length, 6);
-  SERVICE_FILES.forEach((file) => {
+test("every outbox exists and every service database has emit triggers", () => {
+  assert.strictEqual(SERVICE_FILES.length, 7);
+  SERVICE_FILES.filter((file) => file !== "16-saga-db.sql").forEach((file) => {
     assert.ok(
       byFile[file].includes("CREATE FUNCTION enqueue_event") ||
         byFile[file].includes("FUNCTION enqueue_event"),

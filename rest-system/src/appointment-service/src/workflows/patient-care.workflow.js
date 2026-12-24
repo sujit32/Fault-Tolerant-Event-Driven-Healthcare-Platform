@@ -1,11 +1,14 @@
-const { NotificationType, WorkflowStep } = require("@healthcare/shared/enums");
+const { WorkflowStep } = require("@healthcare/shared/enums");
 const { WorkflowError } = require("@healthcare/shared/errors");
 const billingClient = require("@healthcare/shared/billing-client");
 const patientClient = require("@healthcare/shared/patient-client");
 const {
-  validateRequiredFields,
-  validateUUID,
-} = require("@healthcare/shared/validation");
+  validatePatientCareRequest,
+} = require("@healthcare/shared/domain/saga/saga-request");
+const {
+  PATIENT_CARE_STEPS,
+} = require("@healthcare/shared/domain/saga/saga-definition");
+const { buildStepData } = require("@healthcare/shared/domain/saga/step-data");
 const {
   createAppointmentService,
 } = require("@healthcare/shared/domain/appointment/appointment.service");
@@ -15,6 +18,14 @@ const appointments = createAppointmentService({
   ensurePatient: async () => {},
   ensureBillingEligible: billingClient.assertEligible,
 });
+
+const actions = {
+  [WorkflowStep.APPOINTMENT]: (data) => appointments.create(data),
+  [WorkflowStep.LAB]: downstream.createLabOrder,
+  [WorkflowStep.PRESCRIPTION]: downstream.createPrescription,
+  [WorkflowStep.BILLING]: downstream.createBilling,
+  [WorkflowStep.NOTIFICATION]: downstream.sendNotification,
+};
 
 const runStep = async (step, completedSteps, action) => {
   try {
@@ -32,63 +43,38 @@ const runStep = async (step, completedSteps, action) => {
 };
 
 const runPatientCareWorkflow = async (body) => {
-  validateRequiredFields(body, [
-    "patientId",
-    "appointment",
-    "prescription",
-    "billing",
-  ]);
-  validateUUID(body.patientId, "patientId");
-  const { patientId, appointment, prescription, billing } = body;
-
+  validatePatientCareRequest(body);
+  const { patientId } = body;
   const patient = await patientClient.getPatient(patientId);
   const completedSteps = [];
+  const results = {};
 
-  const createdAppointment = await runStep(
-    WorkflowStep.APPOINTMENT,
-    completedSteps,
-    () => appointments.create({ ...appointment, patientId }),
-  );
-
-  const createdPrescription = await runStep(
-    WorkflowStep.PRESCRIPTION,
-    completedSteps,
-    () => downstream.createPrescription({ ...prescription, patientId }),
-  );
-
-  const createdBilling = await runStep(
-    WorkflowStep.BILLING,
-    completedSteps,
-    () =>
-      downstream.createBilling({
-        serviceDate: createdAppointment.appointment_date,
-        serviceDescription: createdAppointment.appointment_type,
-        providerName: createdAppointment.provider_name,
-        ...billing,
+  for (const { step } of PATIENT_CARE_STEPS) {
+    results[step] = await runStep(step, completedSteps, () => {
+      const data = buildStepData(step, {
+        request: body,
         patientId,
-      }),
-  );
-
-  const notification = await runStep(
-    WorkflowStep.NOTIFICATION,
-    completedSteps,
-    () =>
-      downstream.sendNotification({
-        patientId,
-        type: NotificationType.APPOINTMENT_SCHEDULED,
-        subject: "Appointment scheduled",
-        message: `Your ${createdAppointment.appointment_type} appointment with ${createdAppointment.provider_name} is scheduled`,
-        recipientEmail: patient.email,
-        recipientPhone: patient.phone_number,
-      }),
-  );
+        results,
+      });
+      return actions[step](
+        step === WorkflowStep.NOTIFICATION
+          ? {
+              ...data,
+              recipientEmail: patient.email,
+              recipientPhone: patient.phone_number,
+            }
+          : data,
+      );
+    });
+  }
 
   return {
     patientId,
-    appointment: createdAppointment,
-    prescription: createdPrescription,
-    billing: createdBilling,
-    notification,
+    appointment: results[WorkflowStep.APPOINTMENT],
+    labOrder: results[WorkflowStep.LAB],
+    prescription: results[WorkflowStep.PRESCRIPTION],
+    billing: results[WorkflowStep.BILLING],
+    notification: results[WorkflowStep.NOTIFICATION],
     completedSteps,
   };
 };

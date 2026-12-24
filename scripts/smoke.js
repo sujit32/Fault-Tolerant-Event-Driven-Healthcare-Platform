@@ -623,6 +623,7 @@ const run = async () => {
             appointmentDate: futureDate,
             durationMinutes: 20,
           },
+          labOrder: { testName: "Full blood count" },
           prescription: {
             medicationName: "Ibuprofen",
             dosage: "200 MG",
@@ -634,10 +635,11 @@ const run = async () => {
       });
       expectStatus("run patient care workflow", workflow, 201);
       check(
-        "all four steps completed",
+        "all five steps completed",
         JSON.stringify(workflow.json?.completedSteps) ===
           JSON.stringify([
             "APPOINTMENT",
+            "LAB",
             "PRESCRIPTION",
             "BILLING",
             "NOTIFICATION",
@@ -659,6 +661,7 @@ const run = async () => {
           body: {
             patientId: RANDOM_UUID,
             appointment: {},
+            labOrder: {},
             prescription: {},
             billing: {},
           },

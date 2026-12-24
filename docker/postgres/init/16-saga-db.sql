@@ -12,21 +12,70 @@ $$ LANGUAGE plpgsql;
 
 CREATE TABLE saga_state (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  saga_id VARCHAR(255) UNIQUE NOT NULL,
+  saga_id UUID UNIQUE NOT NULL,
   saga_type VARCHAR(100),
   correlation_id VARCHAR(255),
+  workflow_id VARCHAR(255),
   status VARCHAR(50) DEFAULT 'PENDING',
   payload JSONB,
+  results JSONB NOT NULL DEFAULT '{}',
   current_step VARCHAR(100),
+  failed_step VARCHAR(100),
   error_message TEXT,
-  compensations_pending TEXT[],
-  started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  completed_at TIMESTAMP,
+  completed_steps TEXT[] NOT NULL DEFAULT '{}',
+  compensations_pending TEXT[] NOT NULL DEFAULT '{}',
+  compensation_failures TEXT[] NOT NULL DEFAULT '{}',
+  step_deadline TIMESTAMPTZ,
+  started_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMPTZ,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT saga_status_check CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPENSATING', 'COMPLETED', 'FAILED'))
+  CONSTRAINT saga_status_check CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPENSATING', 'COMPLETED', 'FAILED', 'COMPENSATION_FAILED'))
 );
 
 CREATE INDEX idx_saga_state_status ON saga_state(status);
+CREATE INDEX idx_saga_state_deadline ON saga_state(step_deadline) WHERE step_deadline IS NOT NULL;
+
+CREATE TABLE processed_events (
+  event_id VARCHAR(255) PRIMARY KEY,
+  event_type VARCHAR(255) NOT NULL,
+  processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TRIGGER saga_state_updated_at BEFORE UPDATE ON saga_state FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE outbox_events (
+  id UUID PRIMARY KEY,
+  routing_key VARCHAR(255) NOT NULL,
+  event JSONB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT clock_timestamp(),
+  published_at TIMESTAMP
+);
+
+CREATE INDEX idx_outbox_pending ON outbox_events(created_at, id) WHERE published_at IS NULL;
+
+CREATE OR REPLACE FUNCTION enqueue_event(event_type TEXT, aggregate UUID, payload JSONB)
+RETURNS VOID AS $$
+DECLARE
+  event_id UUID := gen_random_uuid();
+  correlation TEXT := COALESCE(NULLIF(current_setting('app.correlation_id', true), ''), aggregate::text);
+  saga TEXT := NULLIF(current_setting('app.saga_id', true), '');
+BEGIN
+  INSERT INTO outbox_events (id, routing_key, event)
+  VALUES (
+    event_id,
+    event_type,
+    jsonb_build_object(
+      'eventId', event_id,
+      'eventType', event_type,
+      'correlationId', correlation,
+      'workflowId', COALESCE(NULLIF(current_setting('app.workflow_id', true), ''), correlation),
+      'aggregateId', aggregate,
+      'payload', payload,
+      'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'version', '1.0',
+      'idempotencyKey', event_id
+    ) || CASE WHEN saga IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('sagaId', saga) END
+  );
+END;
+$$ LANGUAGE plpgsql;

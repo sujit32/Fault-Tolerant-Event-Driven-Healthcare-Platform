@@ -26,15 +26,16 @@ const getPool = () => {
 };
 
 const WRITE_STATEMENT = /^\s*(INSERT|UPDATE|DELETE)\b/i;
-const SET_TRACE_CONTEXT =
-  "SELECT set_config('app.correlation_id', $1, true), set_config('app.workflow_id', $2, true)";
+const SET_TRACE_CONTEXT = `SELECT set_config('app.correlation_id', $1, true),
+  set_config('app.workflow_id', $2, true), set_config('app.saga_id', $3, true)`;
 
 const applyTraceContext = async (client) => {
-  const { correlationId, workflowId } = getContext();
-  if (correlationId) {
+  const { correlationId, workflowId, sagaId } = getContext();
+  if (correlationId || sagaId) {
     await client.query(SET_TRACE_CONTEXT, [
-      correlationId,
-      workflowId || correlationId,
+      correlationId || "",
+      workflowId || correlationId || "",
+      sagaId || "",
     ]);
   }
 };
@@ -55,10 +56,15 @@ const withTransaction = async (work) => {
   }
 };
 
-const query = (text, values) =>
-  getContext().correlationId && WRITE_STATEMENT.test(text)
-    ? withTransaction((client) => client.query(text, values))
+const query = (text, values) => {
+  const { client, correlationId } = getContext();
+  if (client) {
+    return client.query(text, values);
+  }
+  return correlationId && WRITE_STATEMENT.test(text)
+    ? withTransaction((transaction) => transaction.query(text, values))
     : getPool().query(text, values);
+};
 
 const closePool = async () => {
   if (pool) {

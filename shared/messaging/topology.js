@@ -1,9 +1,11 @@
 const { RETRY_CONFIG } = require("../constants/config");
 const {
   EventType,
+  SagaMessageType,
   ServiceName,
   TopologyProfile,
 } = require("../constants/enums");
+const { PATIENT_CARE_STEPS } = require("../domain/saga/saga-definition");
 
 const VHOST = "/";
 
@@ -23,11 +25,30 @@ const BILLING_HOLD_EVENTS = [
   EventType.BILLING_HOLD_RELEASED,
 ];
 
+const sagaCommands = (service) =>
+  PATIENT_CARE_STEPS.filter((definition) => definition.service === service)
+    .map((definition) => [definition.requestType, definition.compensateType])
+    .flat();
+
 const EVENT_SUBSCRIPTIONS = Object.freeze({
-  [ServiceName.APPOINTMENT]: [...PATIENT_EVENTS, ...BILLING_HOLD_EVENTS],
-  [ServiceName.LAB]: [...PATIENT_EVENTS, ...BILLING_HOLD_EVENTS],
-  [ServiceName.PHARMACY]: PATIENT_EVENTS,
-  [ServiceName.BILLING]: PATIENT_EVENTS,
+  [ServiceName.APPOINTMENT]: [
+    ...PATIENT_EVENTS,
+    ...BILLING_HOLD_EVENTS,
+    ...sagaCommands(ServiceName.APPOINTMENT),
+  ],
+  [ServiceName.LAB]: [
+    ...PATIENT_EVENTS,
+    ...BILLING_HOLD_EVENTS,
+    ...sagaCommands(ServiceName.LAB),
+  ],
+  [ServiceName.PHARMACY]: [
+    ...PATIENT_EVENTS,
+    ...sagaCommands(ServiceName.PHARMACY),
+  ],
+  [ServiceName.BILLING]: [
+    ...PATIENT_EVENTS,
+    ...sagaCommands(ServiceName.BILLING),
+  ],
   [ServiceName.NOTIFICATION]: [
     ...PATIENT_EVENTS,
     EventType.APPOINTMENT_SCHEDULED,
@@ -35,12 +56,11 @@ const EVENT_SUBSCRIPTIONS = Object.freeze({
     EventType.LAB_RESULT_READY,
     EventType.PRESCRIPTION_DISPENSED,
     EventType.BILLING_PAID,
+    ...sagaCommands(ServiceName.NOTIFICATION),
   ],
   [ServiceName.SAGA_ORCHESTRATOR]: [
-    EventType.APPOINTMENT_SCHEDULED,
-    EventType.PRESCRIPTION_CREATED,
-    EventType.BILLING_CREATED,
-    EventType.NOTIFICATION_SENT,
+    SagaMessageType.STEP_SUCCEEDED,
+    SagaMessageType.STEP_FAILED,
   ],
 });
 

@@ -12,6 +12,7 @@ const {
   NotificationType,
   PrescriptionStatus,
   SagaStatus,
+  SagaStepStatus,
   ServiceStatus,
 } = require("@healthcare/shared/enums");
 
@@ -59,6 +60,16 @@ const processedEvents = `CREATE TABLE processed_events (
   processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );`;
 
+const sagaSteps = `CREATE TABLE saga_steps (
+  saga_id UUID NOT NULL,
+  step VARCHAR(50) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  record_id UUID,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (saga_id, step),
+  ${check("saga_step_status_check", "status", SagaStepStatus)}
+);`;
+
 const billingHolds = `CREATE TABLE billing_holds (
   patient_id UUID PRIMARY KEY,
   active BOOLEAN NOT NULL,
@@ -80,6 +91,7 @@ RETURNS VOID AS $$
 DECLARE
   event_id UUID := gen_random_uuid();
   correlation TEXT := COALESCE(NULLIF(current_setting('app.correlation_id', true), ''), aggregate::text);
+  saga TEXT := NULLIF(current_setting('app.saga_id', true), '');
 BEGIN
   INSERT INTO outbox_events (id, routing_key, event)
   VALUES (
@@ -95,7 +107,7 @@ BEGIN
       'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
       'version', '1.0',
       'idempotencyKey', event_id
-    )
+    ) || CASE WHEN saga IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('sagaId', saga) END
   );
 END;
 $$ LANGUAGE plpgsql;`;
@@ -220,6 +232,8 @@ ${patientReplicas}
 
 ${billingHolds}
 
+${sagaSteps}
+
 ${processedEvents}
 
 ${updatedAtTrigger("appointments")}`;
@@ -247,6 +261,8 @@ CREATE INDEX idx_lab_orders_status ON lab_orders(status);
 ${patientReplicas}
 
 ${billingHolds}
+
+${sagaSteps}
 
 ${processedEvents}
 
@@ -277,6 +293,8 @@ CREATE INDEX idx_prescriptions_status ON prescriptions(status);
 
 ${patientReplicas}
 
+${sagaSteps}
+
 ${processedEvents}
 
 ${updatedAtTrigger("prescriptions")}`;
@@ -303,6 +321,8 @@ CREATE INDEX idx_billing_status ON billing(status);
 
 ${patientReplicas}
 
+${sagaSteps}
+
 ${processedEvents}
 
 ${updatedAtTrigger("billing")}`;
@@ -326,26 +346,37 @@ CREATE INDEX idx_notifications_patient_id ON notifications(patient_id);
 
 ${patientReplicas}
 
+${sagaSteps}
+
 ${processedEvents}`;
 
 const sagaSchema = () => `CREATE TABLE saga_state (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  saga_id VARCHAR(255) UNIQUE NOT NULL,
+  saga_id UUID UNIQUE NOT NULL,
   saga_type VARCHAR(100),
   correlation_id VARCHAR(255),
+  workflow_id VARCHAR(255),
   status VARCHAR(50) DEFAULT '${SagaStatus.PENDING}',
   payload JSONB,
+  results JSONB NOT NULL DEFAULT '{}',
   current_step VARCHAR(100),
+  failed_step VARCHAR(100),
   error_message TEXT,
-  compensations_pending TEXT[],
-  started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  completed_at TIMESTAMP,
+  completed_steps TEXT[] NOT NULL DEFAULT '{}',
+  compensations_pending TEXT[] NOT NULL DEFAULT '{}',
+  compensation_failures TEXT[] NOT NULL DEFAULT '{}',
+  step_deadline TIMESTAMPTZ,
+  started_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMPTZ,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   ${check("saga_status_check", "status", SagaStatus)}
 );
 
 CREATE INDEX idx_saga_state_status ON saga_state(status);
+CREATE INDEX idx_saga_state_deadline ON saga_state(step_deadline) WHERE step_deadline IS NOT NULL;
+
+${processedEvents}
 
 ${updatedAtTrigger("saga_state")}`;
 
@@ -421,6 +452,7 @@ const DATABASE_SCHEMAS = [
     database: DatabaseName.SAGA,
     build: sagaSchema,
     trigger: true,
+    outbox: true,
   },
   {
     file: "17-dlq-db.sql",
@@ -438,13 +470,14 @@ const buildCreateDatabases = () =>
     ),
   ].join("\n") + "\n";
 
-const buildDatabaseFile = ({ database, build, trigger, emit }) =>
+const buildDatabaseFile = ({ database, build, trigger, emit, outbox }) =>
   [
     HEADER,
     `\\connect ${database}`,
     trigger ? updatedAtFunction : null,
     build(),
     emit ? outboxSection(emit) : null,
+    outbox ? outboxTable : null,
   ]
     .filter(Boolean)
     .join("\n\n") + "\n";

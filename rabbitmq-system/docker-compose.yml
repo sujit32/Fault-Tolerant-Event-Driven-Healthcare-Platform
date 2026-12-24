@@ -273,6 +273,32 @@ services:
     networks:
       - healthcare-rabbitmq
 
+  saga-orchestrator:
+    <<: *service-limits
+    build:
+      context: ..
+      dockerfile: docker/node-service/Dockerfile
+      args:
+        SERVICE_PATH: rabbitmq-system/src/saga-orchestrator
+    container_name: healthcare-saga-orchestrator-rabbitmq
+    environment:
+      <<: *service-env
+      PORT: "3007"
+      POSTGRES_DB: "saga_db"
+      SAGA_STEP_TIMEOUT_MS: ${SAGA_STEP_TIMEOUT_MS:-15000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3007:3007"
+    healthcheck: *service-healthcheck
+    networks:
+      - healthcare-rabbitmq
+
   dlq-manager:
     <<: *service-limits
     build:

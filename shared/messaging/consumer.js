@@ -44,6 +44,7 @@ const processMessage = async ({
     const context = {
       correlationId: event.correlationId,
       workflowId: event.workflowId,
+      sagaId: event.sagaId,
     };
     trace = {
       ...trace,

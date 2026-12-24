@@ -41,6 +41,11 @@ const createPharmacyService = ({ ensurePatient }) => ({
     return repository.create({ ...data, startDate: data.startDate || today() });
   },
 
+  async cancel(id) {
+    validateUUID(id);
+    return repository.cancel(id);
+  },
+
   async dispense(id) {
     validateUUID(id);
     return repository.dispense(id);

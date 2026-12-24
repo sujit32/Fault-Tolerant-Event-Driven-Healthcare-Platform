@@ -72,7 +72,24 @@ const dlqPendingMessages = new client.Gauge({
   registers: [register],
 });
 
+const sagasFinishedTotal = new client.Counter({
+  name: MetricName.SAGAS_FINISHED_TOTAL,
+  help: "Sagas that reached a final status",
+  labelNames: ["status"],
+  registers: [register],
+});
+
+const sagaDurationSeconds = new client.Histogram({
+  name: MetricName.SAGA_DURATION,
+  help: "Seconds from saga start to final status",
+  labelNames: ["status"],
+  buckets: METRICS.MESSAGE_BUCKETS_SECONDS,
+  registers: [register],
+});
+
 module.exports = {
+  sagasFinishedTotal,
+  sagaDurationSeconds,
   dlqMessagesStoredTotal,
   dlqMessagesReplayedTotal,
   dlqPendingMessages,

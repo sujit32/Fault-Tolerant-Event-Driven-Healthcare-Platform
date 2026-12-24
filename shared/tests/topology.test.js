@@ -3,7 +3,12 @@ const {
   ServiceName,
   TopologyProfile,
 } = require("../constants/enums");
-const { EventType } = require("../constants/enums");
+const { EventType, SagaMessageType } = require("../constants/enums");
+
+const ROUTABLE_TYPES = [
+  ...Object.values(EventType),
+  ...Object.values(SagaMessageType),
+];
 const {
   CONSUMER_SERVICES,
   DLQ_QUEUE,
@@ -80,9 +85,7 @@ describe("topology with DLX", () => {
         )
         .map((item) => item.routing_key);
       expect(keys.sort()).toEqual([...eventTypes].sort());
-      eventTypes.forEach((type) =>
-        expect(Object.values(EventType)).toContain(type),
-      );
+      eventTypes.forEach((type) => expect(ROUTABLE_TYPES).toContain(type));
     });
   });
 
