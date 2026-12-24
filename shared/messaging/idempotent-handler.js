@@ -1,4 +1,6 @@
 const { IDEMPOTENCY } = require("../constants/config");
+const { ProcessingStage } = require("../constants/enums");
+const { TimeoutError } = require("../constants/errors");
 const { getRedis } = require("../clients/redis-client");
 const { withTransaction } = require("../clients/pg-pool");
 const { duplicateMessagesTotal } = require("./messaging-metrics");
@@ -8,9 +10,26 @@ const logger = require("../utils/logger");
 const INSERT_PROCESSED_EVENT =
   "INSERT INTO processed_events (event_id, event_type) VALUES ($1, $2) ON CONFLICT (event_id) DO NOTHING";
 
+const withCacheTimeout = async (operation) => {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new TimeoutError("Cache operation timed out", "redis")),
+      IDEMPOTENCY.CACHE_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([operation(), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const wasSeenInCache = async (key) => {
   try {
-    return Boolean(await (await getRedis()).get(key));
+    return Boolean(
+      await withCacheTimeout(async () => (await getRedis()).get(key)),
+    );
   } catch (err) {
     logger.warn(
       { err: err.message },
@@ -22,10 +41,20 @@ const wasSeenInCache = async (key) => {
 
 const rememberInCache = async (key) => {
   try {
-    await (await getRedis()).set(key, "1", { EX: IDEMPOTENCY.TTL });
+    await withCacheTimeout(async () =>
+      (await getRedis()).set(key, "1", { EX: IDEMPOTENCY.TTL }),
+    );
   } catch (err) {
     logger.warn({ err: err.message }, "Could not write the idempotency cache");
   }
+};
+
+const recordDuplicate = (queue, event) => {
+  duplicateMessagesTotal.inc({ queue });
+  logger.info(
+    { stage: ProcessingStage.DUPLICATE, queue, messageId: event.eventId },
+    "Duplicate message skipped",
+  );
 };
 
 const withIdempotency =
@@ -35,7 +64,7 @@ const withIdempotency =
     const queue = eventsQueue(service);
 
     if (await wasSeenInCache(key)) {
-      duplicateMessagesTotal.inc({ queue });
+      recordDuplicate(queue, event);
       return;
     }
 
@@ -52,7 +81,7 @@ const withIdempotency =
     });
 
     if (!processed) {
-      duplicateMessagesTotal.inc({ queue });
+      recordDuplicate(queue, event);
     }
     await rememberInCache(key);
   };

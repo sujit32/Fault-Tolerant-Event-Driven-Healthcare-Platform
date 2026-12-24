@@ -1,6 +1,7 @@
 const { Pool } = require("pg");
 const logger = require("../utils/logger");
 const { DATABASE } = require("../constants/config");
+const { getContext } = require("../utils/request-context");
 
 let pool = null;
 
@@ -24,12 +25,25 @@ const getPool = () => {
   return pool;
 };
 
-const query = (text, values) => getPool().query(text, values);
+const WRITE_STATEMENT = /^\s*(INSERT|UPDATE|DELETE)\b/i;
+const SET_TRACE_CONTEXT =
+  "SELECT set_config('app.correlation_id', $1, true), set_config('app.workflow_id', $2, true)";
+
+const applyTraceContext = async (client) => {
+  const { correlationId, workflowId } = getContext();
+  if (correlationId) {
+    await client.query(SET_TRACE_CONTEXT, [
+      correlationId,
+      workflowId || correlationId,
+    ]);
+  }
+};
 
 const withTransaction = async (work) => {
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
+    await applyTraceContext(client);
     const result = await work(client);
     await client.query("COMMIT");
     return result;
@@ -40,6 +54,11 @@ const withTransaction = async (work) => {
     client.release();
   }
 };
+
+const query = (text, values) =>
+  getContext().correlationId && WRITE_STATEMENT.test(text)
+    ? withTransaction((client) => client.query(text, values))
+    : getPool().query(text, values);
 
 const closePool = async () => {
   if (pool) {

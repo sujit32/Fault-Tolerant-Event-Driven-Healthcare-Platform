@@ -15,6 +15,15 @@ x-service-env: &service-env
   FAILURE_RATE: ${FAILURE_RATE:-0}
   OUTBOX_POLL_MS: ${OUTBOX_POLL_MS:-200}
   BILLING_CHECK_ENABLED: ${BILLING_CHECK_ENABLED:-true}
+  RETRY_MAX_RETRIES: ${RETRY_MAX_RETRIES:-5}
+  RETRY_BASE_DELAY_MS: ${RETRY_BASE_DELAY_MS:-1000}
+  RETRY_MAX_DELAY_MS: ${RETRY_MAX_DELAY_MS:-30000}
+  RETRY_BACKOFF_MULTIPLIER: ${RETRY_BACKOFF_MULTIPLIER:-2}
+  RETRY_JITTER_FACTOR: ${RETRY_JITTER_FACTOR:-0.1}
+
+x-service-limits: &service-limits
+  cpus: ${SERVICE_CPUS:-0.50}
+  mem_limit: ${SERVICE_MEMORY:-192m}
 
 x-service-healthcheck: &service-healthcheck
   test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT}/health"]
@@ -25,6 +34,8 @@ x-service-healthcheck: &service-healthcheck
 
 services:
   postgres:
+    cpus: ${POSTGRES_CPUS:-1.0}
+    mem_limit: ${POSTGRES_MEMORY:-512m}
     build:
       context: ../docker/postgres
     container_name: healthcare-postgres-rabbitmq
@@ -51,6 +62,8 @@ services:
       - healthcare-rabbitmq
 
   redis:
+    cpus: ${REDIS_CPUS:-0.25}
+    mem_limit: ${REDIS_MEMORY:-128m}
     image: redis:7-alpine
     container_name: healthcare-redis-rabbitmq
     ports:
@@ -64,6 +77,8 @@ services:
       - healthcare-rabbitmq
 
   rabbitmq:
+    cpus: ${RABBITMQ_CPUS:-1.0}
+    mem_limit: ${RABBITMQ_MEMORY:-768m}
     build:
       context: ../docker/rabbitmq
     container_name: healthcare-rabbitmq
@@ -111,6 +126,7 @@ services:
       - healthcare-rabbitmq
 
   patient-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -133,6 +149,7 @@ services:
       - healthcare-rabbitmq
 
   appointment-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -157,6 +174,7 @@ services:
       - healthcare-rabbitmq
 
   lab-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -181,6 +199,7 @@ services:
       - healthcare-rabbitmq
 
   pharmacy-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -205,6 +224,7 @@ services:
       - healthcare-rabbitmq
 
   billing-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -229,6 +249,7 @@ services:
       - healthcare-rabbitmq
 
   notification-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -253,6 +274,7 @@ services:
       - healthcare-rabbitmq
 
   dlq-manager:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile

@@ -70,6 +70,7 @@ CREATE OR REPLACE FUNCTION enqueue_event(event_type TEXT, aggregate UUID, payloa
 RETURNS VOID AS $$
 DECLARE
   event_id UUID := gen_random_uuid();
+  correlation TEXT := COALESCE(NULLIF(current_setting('app.correlation_id', true), ''), aggregate::text);
 BEGIN
   INSERT INTO outbox_events (id, routing_key, event)
   VALUES (
@@ -78,7 +79,8 @@ BEGIN
     jsonb_build_object(
       'eventId', event_id,
       'eventType', event_type,
-      'correlationId', aggregate,
+      'correlationId', correlation,
+      'workflowId', COALESCE(NULLIF(current_setting('app.workflow_id', true), ''), correlation),
       'aggregateId', aggregate,
       'payload', payload,
       'timestamp', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),

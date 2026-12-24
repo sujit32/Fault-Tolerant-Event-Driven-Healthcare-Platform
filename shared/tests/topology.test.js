@@ -30,8 +30,8 @@ describe("topology with DLX", () => {
     expect(names(events.queues)).toContain(DLQ_QUEUE);
   });
 
-  it("gives every consumer one events queue and five retry tiers", () => {
-    expect(RETRY_TIERS).toEqual([1, 2, 3, 4, 5]);
+  it("gives every consumer one events queue and ten retry tiers", () => {
+    expect(RETRY_TIERS).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     CONSUMER_SERVICES.forEach((service) => {
       expect(names(events.queues)).toContain(eventsQueue(service));
       RETRY_TIERS.forEach((tier) =>
