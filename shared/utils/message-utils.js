@@ -1,6 +1,6 @@
 const { v4: uuidv4 } = require("uuid");
 const { MessageProcessingError } = require("../constants/errors");
-const { getCorrelationId } = require("./request-context");
+const { getCorrelationId, getWorkflowId } = require("./request-context");
 
 const EVENT_VERSION = "1.0";
 const REQUIRED_EVENT_FIELDS = ["eventId", "eventType", "payload"];
@@ -10,13 +10,16 @@ const createEvent = ({
   aggregateId,
   payload,
   correlationId,
+  workflowId,
   idempotencyKey,
 }) => {
   const eventId = uuidv4();
+  const resolvedCorrelationId = correlationId || getCorrelationId() || uuidv4();
   return {
     eventId,
     eventType,
-    correlationId: correlationId || getCorrelationId() || uuidv4(),
+    correlationId: resolvedCorrelationId,
+    workflowId: workflowId || getWorkflowId() || resolvedCorrelationId,
     aggregateId,
     payload,
     timestamp: new Date().toISOString(),

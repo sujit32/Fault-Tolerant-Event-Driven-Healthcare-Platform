@@ -8,14 +8,22 @@ const toNumber = (value, fallback) => {
 };
 
 const env = process.env;
+const MAX_RETRY_TIERS = 10;
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 module.exports = {
   RETRY_CONFIG: {
-    MAX_RETRIES: 5,
-    BASE_DELAY_MS: 1000,
-    MAX_DELAY_MS: 30000,
-    JITTER_FACTOR: 0.1,
-    BACKOFF_MULTIPLIER: 2,
+    MAX_RETRY_TIERS,
+    MAX_RETRIES: clamp(
+      Math.floor(toNumber(env.RETRY_MAX_RETRIES, 5)),
+      0,
+      MAX_RETRY_TIERS,
+    ),
+    BASE_DELAY_MS: toNumber(env.RETRY_BASE_DELAY_MS, 1000),
+    MAX_DELAY_MS: toNumber(env.RETRY_MAX_DELAY_MS, 30000),
+    JITTER_FACTOR: clamp(toNumber(env.RETRY_JITTER_FACTOR, 0.1), 0, 1),
+    BACKOFF_MULTIPLIER: toNumber(env.RETRY_BACKOFF_MULTIPLIER, 2),
   },
   HTTP_CLIENT_CONFIG: {
     TIMEOUT_MS: toNumber(env.HTTP_TIMEOUT_MS, 5000),
@@ -39,6 +47,9 @@ module.exports = {
   IDEMPOTENCY: {
     TTL: 86400,
     KEY_PREFIX: "idempotency:",
+    CACHE_TIMEOUT_MS: 500,
+    CACHE_CONNECT_TIMEOUT_MS: 2000,
+    CACHE_RECONNECT_STEP_MS: 200,
   },
   DATABASE: {
     CONNECTION_POOL_SIZE: 20,

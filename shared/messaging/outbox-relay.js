@@ -1,5 +1,5 @@
 const { OUTBOX_CONFIG } = require("../constants/config");
-const { MessageHeader } = require("../constants/enums");
+const { MessageHeader, ProcessingStage } = require("../constants/enums");
 const { query, withTransaction } = require("../clients/pg-pool");
 const { ExchangeName } = require("./topology");
 const {
@@ -38,6 +38,16 @@ const publishPendingBatch = async (publisher) => {
           toPublishOptions(row),
         );
         ids.push(row.id);
+        logger.info(
+          {
+            stage: ProcessingStage.PUBLISHED,
+            messageId: row.id,
+            eventType: row.routing_key,
+            correlationId: row.event.correlationId,
+            workflowId: row.event.workflowId,
+          },
+          "Event published",
+        );
       } catch (err) {
         failure = err;
         break;

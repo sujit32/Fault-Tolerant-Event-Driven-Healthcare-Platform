@@ -169,6 +169,7 @@ const HttpStatus = Object.freeze({
 
 const HttpHeader = Object.freeze({
   CORRELATION_ID: "x-correlation-id",
+  WORKFLOW_ID: "x-workflow-id",
 });
 
 const MessageHeader = Object.freeze({
@@ -176,6 +177,17 @@ const MessageHeader = Object.freeze({
   CORRELATION_ID: "x-correlation-id",
   LAST_ERROR: "x-last-error",
   REPLAYED_FROM: "x-replayed-from",
+});
+
+const ProcessingStage = Object.freeze({
+  REQUEST_COMPLETED: "request_completed",
+  PUBLISHED: "published",
+  RECEIVED: "received",
+  SUCCEEDED: "succeeded",
+  DUPLICATE: "duplicate",
+  RETRY_SCHEDULED: "retry_scheduled",
+  DEAD_LETTERED: "dead_lettered",
+  REQUEUED: "requeued",
 });
 
 const ErrorCode = Object.freeze({
@@ -243,6 +255,7 @@ module.exports = {
   WorkflowStep,
   TopologyProfile,
   MessageOutcome,
+  ProcessingStage,
   HttpMethod,
   HttpStatus,
   HttpHeader,

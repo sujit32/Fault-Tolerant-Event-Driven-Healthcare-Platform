@@ -9,6 +9,15 @@ x-service-env: &service-env
   BILLING_CHECK_ENABLED: ${BILLING_CHECK_ENABLED:-true}
   HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-5000}
   HTTP_MAX_RETRIES: ${HTTP_MAX_RETRIES:-5}
+  RETRY_MAX_RETRIES: ${RETRY_MAX_RETRIES:-5}
+  RETRY_BASE_DELAY_MS: ${RETRY_BASE_DELAY_MS:-1000}
+  RETRY_MAX_DELAY_MS: ${RETRY_MAX_DELAY_MS:-30000}
+  RETRY_BACKOFF_MULTIPLIER: ${RETRY_BACKOFF_MULTIPLIER:-2}
+  RETRY_JITTER_FACTOR: ${RETRY_JITTER_FACTOR:-0.1}
+
+x-service-limits: &service-limits
+  cpus: ${SERVICE_CPUS:-0.50}
+  mem_limit: ${SERVICE_MEMORY:-192m}
 
 x-service-healthcheck: &service-healthcheck
   test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT}/health"]
@@ -19,6 +28,8 @@ x-service-healthcheck: &service-healthcheck
 
 services:
   postgres:
+    cpus: ${POSTGRES_CPUS:-1.0}
+    mem_limit: ${POSTGRES_MEMORY:-512m}
     build:
       context: ../docker/postgres
     container_name: healthcare-postgres-rest
@@ -44,6 +55,7 @@ services:
       - healthcare-rest
 
   patient-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -64,6 +76,7 @@ services:
       - healthcare-rest
 
   appointment-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -94,6 +107,7 @@ services:
       - healthcare-rest
 
   lab-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -118,6 +132,7 @@ services:
       - healthcare-rest
 
   pharmacy-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -139,6 +154,7 @@ services:
       - healthcare-rest
 
   billing-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile
@@ -160,6 +176,7 @@ services:
       - healthcare-rest
 
   notification-service:
+    <<: *service-limits
     build:
       context: ..
       dockerfile: docker/node-service/Dockerfile

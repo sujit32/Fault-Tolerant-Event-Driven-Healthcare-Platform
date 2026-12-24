@@ -1,6 +1,11 @@
 const logger = require("../utils/logger");
 const { QUEUE_CONFIG } = require("../constants/config");
-const { MessageOutcome, TopologyProfile } = require("../constants/enums");
+const {
+  MessageOutcome,
+  ProcessingStage,
+  TopologyProfile,
+} = require("../constants/enums");
+const { runWithContext } = require("../utils/request-context");
 const { maybeInject } = require("../middleware/failure-injector");
 const { deserializeMessage } = require("../utils/message-utils");
 const { eventsQueue } = require("./topology");
@@ -13,6 +18,13 @@ const {
 
 const MS_PER_SECOND = 1000;
 
+const OUTCOME_STAGES = Object.freeze({
+  [MessageOutcome.SUCCESS]: ProcessingStage.SUCCEEDED,
+  [MessageOutcome.RETRY]: ProcessingStage.RETRY_SCHEDULED,
+  [MessageOutcome.DEAD_LETTERED]: ProcessingStage.DEAD_LETTERED,
+  [MessageOutcome.REQUEUED]: ProcessingStage.REQUEUED,
+});
+
 const processMessage = async ({
   channel,
   msg,
@@ -22,16 +34,38 @@ const processMessage = async ({
   dlqEnabled,
 }) => {
   const stopTimer = messageProcessingDuration.startTimer({ queue });
+  const retryCount = getRetryCount(msg);
+  const attempt = retryCount + 1;
+  let trace = { queue, attempt, messageId: msg.properties?.messageId };
   let outcome;
+
   try {
     const event = deserializeMessage(msg.content);
-    maybeInject();
-    await handler(event, {
-      retryCount: getRetryCount(msg),
-      headers: msg.properties.headers,
+    const context = {
+      correlationId: event.correlationId,
+      workflowId: event.workflowId,
+    };
+    trace = {
+      ...trace,
+      ...context,
+      messageId: event.eventId,
+      eventType: event.eventType,
+    };
+    logger.info(
+      { ...trace, stage: ProcessingStage.RECEIVED },
+      "Message received",
+    );
+
+    await runWithContext(context, async () => {
+      maybeInject();
+      await handler(event, {
+        retryCount,
+        headers: msg.properties.headers,
+      });
     });
     channel.ack(msg);
     outcome = MessageOutcome.SUCCESS;
+
     const createdAt = Date.parse(event.timestamp);
     if (Number.isFinite(createdAt)) {
       messageEndToEndLatency.observe(
@@ -43,8 +77,13 @@ const processMessage = async ({
     outcome = await handleFailure({ channel, msg, error, service, dlqEnabled });
   } finally {
     stopTimer();
-    messagesProcessedTotal.inc({ queue, outcome });
+    messagesProcessedTotal.inc({ queue, outcome, attempt });
+    logger.info(
+      { ...trace, stage: OUTCOME_STAGES[outcome], outcome },
+      "Message processed",
+    );
   }
+
   return outcome;
 };
 

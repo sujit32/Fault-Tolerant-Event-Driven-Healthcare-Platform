@@ -47,7 +47,7 @@ const EVENT_SUBSCRIPTIONS = Object.freeze({
 const CONSUMER_SERVICES = Object.freeze(Object.keys(EVENT_SUBSCRIPTIONS));
 
 const RETRY_TIERS = Array.from(
-  { length: RETRY_CONFIG.MAX_RETRIES },
+  { length: RETRY_CONFIG.MAX_RETRY_TIERS },
   (_, index) => index + 1,
 );
 

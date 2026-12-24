@@ -13,7 +13,7 @@ const messagesPublishedTotal = new client.Counter({
 const messagesProcessedTotal = new client.Counter({
   name: MetricName.MESSAGES_PROCESSED_TOTAL,
   help: "Total messages processed by outcome",
-  labelNames: ["queue", "outcome"],
+  labelNames: ["queue", "outcome", "attempt"],
   registers: [register],
 });
 

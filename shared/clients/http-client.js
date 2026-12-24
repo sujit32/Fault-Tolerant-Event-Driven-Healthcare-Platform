@@ -18,7 +18,7 @@ const {
   isRetryableError,
   sleep,
 } = require("../utils/retry-utils");
-const { getCorrelationId } = require("../utils/request-context");
+const { getContext } = require("../utils/request-context");
 const logger = require("../utils/logger");
 
 const TIMEOUT_CODES = new Set([
@@ -41,8 +41,11 @@ class HttpClient {
   }
 
   buildHeaders() {
-    const correlationId = getCorrelationId();
-    return correlationId ? { [HttpHeader.CORRELATION_ID]: correlationId } : {};
+    const { correlationId, workflowId } = getContext();
+    return {
+      ...(correlationId && { [HttpHeader.CORRELATION_ID]: correlationId }),
+      ...(workflowId && { [HttpHeader.WORKFLOW_ID]: workflowId }),
+    };
   }
 
   async request(method, url, data) {

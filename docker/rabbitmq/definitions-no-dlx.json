@@ -78,6 +78,56 @@
       }
     },
     {
+      "name": "appointment-service.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
+      "name": "appointment-service.retry.10",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "appointment-service"
+      }
+    },
+    {
       "name": "lab-service.events",
       "vhost": "/",
       "durable": true,
@@ -126,6 +176,56 @@
     },
     {
       "name": "lab-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "lab-service"
+      }
+    },
+    {
+      "name": "lab-service.retry.10",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -192,6 +292,56 @@
       }
     },
     {
+      "name": "pharmacy-service.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
+      "name": "pharmacy-service.retry.10",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "pharmacy-service"
+      }
+    },
+    {
       "name": "billing-service.events",
       "vhost": "/",
       "durable": true,
@@ -240,6 +390,56 @@
     },
     {
       "name": "billing-service.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "billing-service"
+      }
+    },
+    {
+      "name": "billing-service.retry.10",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -306,6 +506,56 @@
       }
     },
     {
+      "name": "notification-service.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
+      "name": "notification-service.retry.10",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "notification-service"
+      }
+    },
+    {
       "name": "saga-orchestrator.events",
       "vhost": "/",
       "durable": true,
@@ -354,6 +604,56 @@
     },
     {
       "name": "saga-orchestrator.retry.5",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.6",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.7",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.8",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.9",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "healthcare.retry",
+        "x-dead-letter-routing-key": "saga-orchestrator"
+      }
+    },
+    {
+      "name": "saga-orchestrator.retry.10",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
