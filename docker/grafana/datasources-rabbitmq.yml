@@ -1,0 +1,35 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s
+  - name: Saga database
+    uid: saga-db
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: $POSTGRES_USER
+    jsonData:
+      database: saga_db
+      sslmode: disable
+      postgresVersion: 1500
+    secureJsonData:
+      password: $POSTGRES_PASSWORD
+  - name: DLQ database
+    uid: dlq-db
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: $POSTGRES_USER
+    jsonData:
+      database: dlq_db
+      sslmode: disable
+      postgresVersion: 1500
+    secureJsonData:
+      password: $POSTGRES_PASSWORD

@@ -30,7 +30,7 @@ x-service-healthcheck: &service-healthcheck
   interval: 10s
   timeout: 5s
   retries: 5
-  start_period: 20s
+  start_period: 60s
 
 services:
   postgres:
@@ -57,7 +57,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 10s
+      start_period: 180s
     networks:
       - healthcare-rabbitmq
 
@@ -322,7 +322,48 @@ services:
     networks:
       - healthcare-rabbitmq
 
+  prometheus:
+    cpus: ${PROMETHEUS_CPUS:-0.50}
+    mem_limit: ${PROMETHEUS_MEMORY:-256m}
+    image: prom/prometheus:v2.54.1
+    container_name: healthcare-prometheus-rabbitmq
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+    volumes:
+      - ../docker/prometheus/prometheus-rabbitmq.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data_rabbitmq:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - healthcare-rabbitmq
+
+  grafana:
+    cpus: ${GRAFANA_CPUS:-0.50}
+    mem_limit: ${GRAFANA_MEMORY:-256m}
+    image: grafana/grafana:11.2.0
+    container_name: healthcare-grafana-rabbitmq
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in rabbitmq-system/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in rabbitmq-system/.env}
+    volumes:
+      - ../docker/grafana/datasources-rabbitmq.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ../docker/grafana/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro
+      - ../docker/grafana/dashboards/rabbitmq:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - healthcare-rabbitmq
+
 volumes:
+  prometheus_data_rabbitmq:
   postgres_data_rabbitmq:
   rabbitmq_data:
 

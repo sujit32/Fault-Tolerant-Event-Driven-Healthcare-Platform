@@ -1,0 +1,50 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: services
+    honor_labels: true
+    static_configs:
+      - targets: ["patient-service:3001"]
+        labels:
+          service: patient-service
+          system: rabbitmq
+      - targets: ["appointment-service:3002"]
+        labels:
+          service: appointment-service
+          system: rabbitmq
+      - targets: ["lab-service:3003"]
+        labels:
+          service: lab-service
+          system: rabbitmq
+      - targets: ["pharmacy-service:3004"]
+        labels:
+          service: pharmacy-service
+          system: rabbitmq
+      - targets: ["billing-service:3005"]
+        labels:
+          service: billing-service
+          system: rabbitmq
+      - targets: ["notification-service:3006"]
+        labels:
+          service: notification-service
+          system: rabbitmq
+      - targets: ["saga-orchestrator:3007"]
+        labels:
+          service: saga-orchestrator
+          system: rabbitmq
+      - targets: ["dlq-manager:3008"]
+        labels:
+          service: dlq-manager
+          system: rabbitmq
+
+  - job_name: rabbitmq
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics, queue_consumer_count]
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+        labels:
+          service: rabbitmq
+          system: rabbitmq

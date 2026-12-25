@@ -16,6 +16,7 @@ const {
 const {
   sagaDurationSeconds,
   sagasFinishedTotal,
+  sagasOpen,
 } = require("../../messaging/messaging-metrics");
 const { getContext, runWithContext } = require("../../utils/request-context");
 const { validateEnum, validateUUID } = require("../../utils/validation");
@@ -72,6 +73,16 @@ const advance = async (client, saga, transition) => {
     sagaDurationSeconds.observe({ status: row.status }, row.duration_seconds);
   }
   return row;
+};
+
+const OPEN_STATUSES = [SagaStatus.IN_PROGRESS, SagaStatus.COMPENSATING];
+
+const refreshOpenSagas = async () => {
+  const rows = await repository.countByStatus();
+  OPEN_STATUSES.forEach((status) => {
+    const row = rows.find((entry) => entry.status === status);
+    sagasOpen.set({ status }, row?.total ?? 0);
+  });
 };
 
 const createSagaOrchestrator = () => {
@@ -149,6 +160,7 @@ const createSagaOrchestrator = () => {
       }
       return overdue.length;
     },
+    refreshOpenSagas,
   };
 };
 
@@ -161,6 +173,7 @@ const startSagaSweeper = (orchestrator) => {
     }
     running = orchestrator
       .expireOverdue()
+      .then(() => orchestrator.refreshOpenSagas())
       .catch((err) =>
         logger.warn({ err: err.message }, "Saga timeout sweep failed"),
       )

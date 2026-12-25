@@ -87,7 +87,15 @@ const sagaDurationSeconds = new client.Histogram({
   registers: [register],
 });
 
+const sagasOpen = new client.Gauge({
+  name: MetricName.SAGAS_OPEN,
+  help: "Sagas that have not reached a final status",
+  labelNames: ["status"],
+  registers: [register],
+});
+
 module.exports = {
+  sagasOpen,
   sagasFinishedTotal,
   sagaDurationSeconds,
   dlqMessagesStoredTotal,

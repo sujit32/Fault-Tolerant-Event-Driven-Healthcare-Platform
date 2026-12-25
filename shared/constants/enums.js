@@ -271,6 +271,7 @@ const MetricName = Object.freeze({
   INJECTED_FAILURES_TOTAL: "injected_failures_total",
   SAGAS_FINISHED_TOTAL: "sagas_finished_total",
   SAGA_DURATION: "saga_duration_seconds",
+  SAGAS_OPEN: "sagas_open",
 });
 
 module.exports = {

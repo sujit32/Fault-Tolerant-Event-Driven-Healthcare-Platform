@@ -92,7 +92,16 @@ const list = async ({ status, limit, offset }) => {
   return result.rows;
 };
 
+const countByStatus = async () => {
+  const result = await query(
+    `SELECT status, COUNT(*)::int AS total FROM saga_state
+     WHERE completed_at IS NULL GROUP BY status`,
+  );
+  return result.rows;
+};
+
 module.exports = {
+  countByStatus,
   insert,
   save,
   lock,
